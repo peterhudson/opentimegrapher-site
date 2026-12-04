@@ -38,7 +38,9 @@ def order_of(name):
     m = re.match(r"(m?)(\d+)([a-z]?)-", name)
     if not m:
         return 0
-    return int(m.group(2)) * 10 + (ord(m.group(3)) - 96 if m.group(3) else 0)
+    # Plus 1: Hugo reads weight 0 as "no weight" and lists such pages last,
+    # so a chapter numbered 0 (m0-..., 00-...) would sink to the end.
+    return int(m.group(2)) * 10 + (ord(m.group(3)) - 96 if m.group(3) else 0) + 1
 
 
 def rewrite_links(text, ref):
