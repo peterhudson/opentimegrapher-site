@@ -8,22 +8,34 @@ and content/whats-new, adds Hugo front matter and rewrites links. It also
 writes data/release.json (version and release page) for the Download page.
 Run it before `hugo`.
 
-    python3 scripts/sync-docs.py            # newest v* release tag
+    python3 scripts/sync-docs.py            # the latest published release
     python3 scripts/sync-docs.py v1.0.1     # a given tag or branch
 """
-import json, os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
 APP_REPO = "https://github.com/peterhudson/timegrapher"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def newest_tag():
+    """The tag of the app's latest published release.
+
+    GitHub's /releases/latest skips drafts and pre-releases (such as the
+    rolling calibre-data one), so the site never links files that are not
+    public yet. If GitHub can't be reached that way, fall back to the highest
+    plain vX.Y.Z tag; pre-release tags such as v1.3.0-beta1 never count."""
+    try:
+        url = urllib.request.urlopen(APP_REPO + "/releases/latest", timeout=30).geturl()
+        tag = url.rsplit("/releases/tag/", 1)[1]
+        if re.match(r"^v\d+\.\d+\.\d+$", tag):
+            return tag
+    except (OSError, IndexError):
+        pass
     out = subprocess.run(["git", "ls-remote", "--tags", "--refs", APP_REPO],
                          check=True, capture_output=True, text=True).stdout
-    tags = [l.split("refs/tags/")[1] for l in out.splitlines() if "refs/tags/v" in l]
-    def key(t):
-        return [int(x) if x.isdigit() else 0 for x in re.split(r"[.\-]", t.lstrip("v"))]
-    return sorted(tags, key=key)[-1]
+    tags = [l.split("refs/tags/")[1] for l in out.splitlines()]
+    tags = [t for t in tags if re.match(r"^v\d+\.\d+\.\d+$", t)]
+    return max(tags, key=lambda t: [int(x) for x in t[1:].split(".")])
 
 
 def slug(name):

@@ -1,0 +1,68 @@
+name: Rebuild on new release
+# Keeps the Download links and the What's new page on the app's latest
+# release with no site edit. Every hour it compares the tag GitHub calls the
+# latest release (drafts and pre-releases such as calibre-data never count)
+# with the tag in the live site's /release.json. When they differ it asks
+# Cloudflare Pages to rebuild main, then waits for the new build to go live.
+# A red run means the live site is still behind: open the Cloudflare Pages
+# build log. Run it by hand (Actions, this workflow, Run workflow) right after
+# publishing a release to update the site at once.
+# Needs the repository secret CF_PAGES_DEPLOY_HOOK, as the weekly rebuild does.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rebuild-on-release
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_REPO: peterhudson/timegrapher
+      SITE: https://opentimegrapher.org
+      HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+    steps:
+      - name: Compare the latest release with the live site
+        id: compare
+        run: |
+          latest=$(curl -fsS -o /dev/null -w '%{redirect_url}' "https://github.com/$APP_REPO/releases/latest")
+          latest=${latest##*/releases/tag/}
+          if ! [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Could not read the latest release (got '$latest')."
+            exit 1
+          fi
+          live=$(curl -fsS "$SITE/release.json?t=$(date +%s)" | jq -r '.tag // empty' || true)
+          echo "Latest release: $latest. Live site: ${live:-unknown}."
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          if [ "$live" = "$latest" ]; then
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Trigger Cloudflare Pages deploy hook
+        if: steps.compare.outputs.stale == 'true'
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "CF_PAGES_DEPLOY_HOOK is not set, so the site can't be rebuilt."
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+      - name: Wait for the new build to go live
+        if: steps.compare.outputs.stale == 'true'
+        env:
+          LATEST: ${{ steps.compare.outputs.latest }}
+        run: |
+          for i in $(seq 1 40); do
+            sleep 30
+            live=$(curl -fsS "$SITE/release.json?t=$(date +%s)" | jq -r '.tag // empty' || true)
+            if [ "$live" = "$LATEST" ]; then
+              echo "The site now links $LATEST."
+              exit 0
+            fi
+          done
+          echo "After 20 minutes the site still links ${live:-unknown}, not $LATEST."
+          exit 1
