@@ -21,6 +21,10 @@
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   {{ block "schema" . }}{{ end }}
+  {{- /* /release.json names the app release this build links to. The
+         "Rebuild on new release" workflow reads it to tell whether the live
+         site is behind GitHub's latest release. */ -}}
+  {{- if and .IsHome (eq .Language.Lang .Sites.Default.Language.Lang) }}{{ with site.Data.release }}{{ $_ := (resources.FromString "release.json" (jsonify .)).RelPermalink }}{{ end }}{{ end }}
 </head>
 <body>
   {{ partial "header.html" . }}

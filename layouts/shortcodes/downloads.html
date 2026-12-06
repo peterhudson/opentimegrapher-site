@@ -1,6 +1,6 @@
 {{- /* Download links for the newest release. data/release.json is written by
-       scripts/sync-docs.py from the app repo's newest v* tag. The file names
-       follow the app's release workflow: timegrapher-<version>-<platform>. */ -}}
+       scripts/sync-docs.py from the app repo's latest published release.
+       The file names follow the app's release workflow: timegrapher-<version>-<platform>. */ -}}
 {{- $r := site.Data.release -}}
 {{- if and $r $r.version -}}
 {{- $base := printf "%s/releases/download/%s/timegrapher-%s-" site.Params.repo $r.tag $r.version -}}

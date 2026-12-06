@@ -3,7 +3,7 @@
 ## Build it
 
 ```sh
-python3 scripts/sync-docs.py   # pull the guide from the app's newest release tag
+python3 scripts/sync-docs.py   # pull the guide from the app's latest release
 hugo server                    # http://localhost:1313
 ```
 
@@ -15,9 +15,9 @@ Hugo 0.139.4 extended. Cloudflare Pages runs the same two steps:
 
 ## The guide and The Math are not edited here
 
-They come from `docs/user-guide` in the app repo, at its newest release tag. Fix a page there; the site picks it up at the next release.
+They come from `docs/user-guide` in the app repo, at its latest release. Fix a page there; the site picks it up at the next release.
 
-The same goes for the What's new page and the Download links: `scripts/sync-docs.py` takes them from `packaging/release-notes/<version>.md` and the version of the newest tag. The site rebuilds when something merges here, so after a release, merge any small site change (or retry the latest deploy in Cloudflare Pages) to pick up the new version.
+The same goes for the What's new page and the Download links: `scripts/sync-docs.py` takes them from `packaging/release-notes/<version>.md` at the app's latest published release (GitHub's `/releases/latest`, which skips drafts and pre-releases). Nobody edits the site for a release. The **Rebuild on new release** workflow checks every hour whether the live site's `/release.json` names that release, and if not, rebuilds the site through the Cloudflare Pages deploy hook and waits for it to go live. Right after publishing a release, run it by hand (**Actions**, **Rebuild on new release**, **Run workflow**) to update the site at once. A red run means the site is still behind, most often because the Cloudflare build failed (its log says why); the check tries again every hour until it is fixed. A release without a notes file still gets its Download links; only the What's new page is left out.
 
 ## The calibre pages are not edited here
 
