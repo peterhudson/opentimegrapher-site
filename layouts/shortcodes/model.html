@@ -1,0 +1,8 @@
+{{- /* An interactive model page from static/models/, framed in a blog post.
+       Usage: {{< model src="/models/servo-stand/" title="..." caption="..." >}}
+       The model page posts its height, so the frame grows to fit with no inner scroll bar. */ -}}
+<figure class="model-embed">
+  <iframe src="{{ .Get "src" }}" title="{{ .Get "title" }}" loading="lazy" style="height:900px"></iframe>
+  {{- with .Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
+<script>addEventListener('message',function(e){var h=e.data&&e.data.otgModelHeight;if(!h)return;document.querySelectorAll('.model-embed iframe').forEach(function(f){if(f.contentWindow===e.source)f.style.height=Math.ceil(h)+'px'})})</script>
