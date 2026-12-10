@@ -1,0 +1,8 @@
+{{- /* An interactive model page from static/models/, framed in a blog post.
+       Usage: {{< model src="/models/servo-stand/" title="..." >}}
+       The frame grows to the page's height (same origin), so there is no inner scroll bar. */ -}}
+<figure class="model-embed">
+  <iframe src="{{ .Get "src" }}" title="{{ .Get "title" }}" loading="lazy" style="height:900px"
+    onload="(function(f){try{var d=f.contentDocument,fit=function(){f.style.height=d.documentElement.scrollHeight+'px'};fit();new ResizeObserver(fit).observe(d.body)}catch(e){}})(this)"></iframe>
+  {{- with .Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
