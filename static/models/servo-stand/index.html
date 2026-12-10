@@ -129,15 +129,19 @@ part('Stand base',0);
  for(let y=28;y<=83.5;y+=8)pth.push([48.5,y,z]);pth.push([48.5,83.5,z]);sweep(pth,7.5,C.blk)}
 part('Controller in its case',0);{const b=atob(ENC),n=b.length/2,v=new Int16Array(n);for(let i=0;i<n;i++)v[i]=(b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8))<<16>>16;
  for(let i=0;i<n;i+=9){const q=j=>[v[i+j]/10,-v[i+j+1]/10-31.25,v[i+j+2]/10+3];tri(q(0),q(3),q(6),C.enc)}}
-part('Riser',0);cyl(2,0,0,M.feet+15,RT,7,C.blk);
+part('Riser',0);cyl(2,0,0,M.feet+15,M.feet+15+Math.min(riserL,54),7,C.blk);
+const SP=riserL>54;if(SP){const z0=M.feet+15+54,sh=(RT-z0)/2;part('Lower spacer',0);cyl(2,0,0,z0,z0+sh,8.5,C.blk);part('Upper spacer',0);cyl(2,0,0,z0+sh,RT,8.5,C.blk)}
+{const bl=SP?110:75,top=RT+2+6;part((SP?'110':'75')+' mm M6 bolt',0);cyl(2,0,0,top-bl,top,3,C.steel,16);cyl(2,0,0,top-bl-6,top-bl,5,C.steel,20)}
+part('M6 nut',0);cyl(2,0,0,RT+2,RT+7,5.6,C.steel,6);
 part('0008 bracket A',0);box(-10.25,10.25,-18.1,18.1,RT,RT+2,C.brk);box(-10.25,10.25,-18.1,-16.1,RT+2,RT+15.9,C.brk);box(-10.25,10.25,16.1,18.1,RT+2,RT+15.9,C.brk);
 part('Rotation servo',0);box(-12.37,12.37,-16,16,RT+2,RT+47.23,C.srv);box(-12.6,12.6,-16.2,-12,RT+9,RT+25,C.lbl);cyl(1,h,0,-20.1,-16,3,C.srv,20);
-part('Rudder plate',1);cyl(1,h,0,16,21.77,4.5,C.horn,24);cyl(1,h,0,21.77,24.27,9.98,C.horn,12);
+part('Horn',1);cyl(1,h,0,16,21.77,4.5,C.horn,24);cyl(1,h,0,21.77,24.27,9.98,C.horn,12);
 part('0008 bracket B',1);box(-18.1,18.1,24.27,26.27,h-10.25,h+10.25,C.brk);box(-18.1,-16.1,26.27,40.17,h-10.25,h+10.25,C.brk);box(16.1,18.1,26.27,40.17,h-10.25,h+10.25,C.brk);
 part('Tilt servo',1);box(-16,16,26.27,71.5,h-12.37,h+12.37,C.srv);box(-16.2,16.2,33.8,51.8,h+12.37,h+12.6,C.lbl);
-part('Rudder plates',2);cyl(0,Y,h,16.1,18.6,9.98,C.horn,12);cyl(0,Y,h,-18.6,-16.1,9.98,C.horn,24);
+part('Horn and idler disk',2);cyl(0,Y,h,16.1,18.6,9.98,C.horn,12);cyl(0,Y,h,-18.6,-16.1,9.98,C.horn,24);
 part('0007 bracket C',2);for(const s of[-1,1]){const x0=s>0?18.6:-20.6,x1=x0+2;box(x0,x1,Y,Y+25.9,h-10.5,h+10.5,C.brk);cyl(0,Y,h,x0,x1,10.5,C.brk,24)}
-box(-20.6,20.6,Y+23.9,Y+25.9,h-10.5,h+10.5,C.brk);cyl(1,h,0,Y+18.8,Y+23.9,5,C.horn,6);
+box(-20.6,20.6,Y+23.9,Y+25.9,h-10.5,h+10.5,C.brk);
+part('Short M6 bolt',2);lathe(1,h,0,[[Y+21.9,0],[Y+21.9,6],[Y+25.9,3],[Y+35.9,3],[Y+35.9,0]],C.steel,20);
 part('Silver tube',2);cyl(0,TY,h,-45,14,12,C.alu,40);
 part('Brass cap',2);lathe(0,TY,h,[[14,0],[14,12.8],[16,12.8],[16,8.6],[23,8.6],[23,7.2],[28,7.2],[31.5,5],[33,2.6],[33,0]],C.brass,24);
 part('Cradle',2);{const poly=[];for(let i=0;i<64;i++){const th=i/64*2*Math.PI;poly.push([21*Math.cos(th),Math.min(M.flat,21*Math.sin(th))])}extrude(2,CX,TY,poly,h-M.bottom,h+M.top,C.crd)}
@@ -154,8 +158,8 @@ cyl(2,CX,FY+6.2,wz-22,wz-20,2.5,C.steel,16);
 // flip to the model frame: +Y away from you
 for(const pt of parts)for(const t of pt.t)for(let i=0;i<3;i++)t[i]=[t[i][0],-t[i][1],t[i][2]];
 J1=[0,0,h];J2=[0,-Y,h];
-LABELS=[['Stand base',0,[-48.5,70,7.5]],['Controller',0,[27,-40,15]],['Riser',0,[0,0,15+riserL*0.45]],['Rotation servo',0,[-12.4,0,RT+20]],['0008 bracket A',0,[10,18,RT+8]],['0008 bracket B',1,[18,33,h+8]],['Tilt servo',1,[16,64,h-10]],['0007 bracket C',2,[20.6,Y+20,h+8]],['Silver tube',2,[-20,TY,h+12]],['Brass cap',2,[25,TY,h+7]],['Cradle',2,[CX-21,TY,h-25]],['Pickup',2,[CX+7.5,FY+12,pz]],['Clamp',2,[CX+8,FY+14,wz-35]],['Watch',2,[CX+20,FY+10,wz]]]
- .map(([t,l,p])=>[t,l,[p[0],-p[1],p[2]]]);}
+LABELS=[['Stand base',0,[-48.5,70,7.5]],['Controller',0,[27,-40,15]],['Riser',0,[0,0,17+24]],['Rotation servo',0,[-12.4,0,RT+20]],['0008 bracket A',0,[10,18,RT+8]],['0008 bracket B',1,[18,33,h+8]],['Tilt servo',1,[16,64,h-10]],['0007 bracket C',2,[20.6,Y+20,h+8]],['Silver tube',2,[-20,TY,h+12]],['Brass cap',2,[25,TY,h+7]],['Cradle',2,[CX-21,TY,h-25]],['Pickup',2,[CX+7.5,FY+12,pz]],['Clamp',2,[CX+8,FY+14,wz-35]],['Watch',2,[CX+20,FY+10,wz]],...(SP?[['Lower spacer',0,[8.5,0,(M.feet+15+54+RT)/2-(RT-M.feet-15-54)/4]],['Upper spacer',0,[8.5,0,(M.feet+15+54+RT)/2+(RT-M.feet-15-54)/4]]]:[]),[(SP?'110':'75')+' mm M6 bolt',0,[3,0,RT-45],1],['M6 nut',0,[5.6,0,RT+4.5],1],['Horn',1,[0,21,h+10],1],['Horn and idler disk',2,[-18.6,Y,h+10],1],['Short M6 bolt',2,[3,Y+31,h],1]]
+ .map(([t,l,p,x])=>[t,l,[p[0],-p[1],p[2]],x]);}
 build(99.47);
 // Cables, re-drawn for each pose (illustrative routes; lengths and bends are not simulated).
 function bez(p0,p1,p2,p3,n=24){const o=[];for(let i=0;i<=n;i++){const s=i/n,u=1-s;o.push([0,1,2].map(k=>u*u*u*p0[k]+3*u*u*s*p1[k]+3*u*s*s*p2[k]+s*s*s*p3[k]))}return o}
@@ -206,11 +210,11 @@ function collide(v,rad,ob){if(v[2]<rad)v[2]=rad;
 // One simulation per view: the cables keep their shape between poses, so turning the stand winds them the way it would on the bench.
 class CableSim{constructor(){this.reset()}
  reset(){this.r=0;this.t=0;this.ropes=null;this.out=null}
- setup(){const E=ends(0,0);this.ropes=[[new Rope(200,2.5,7,40),'ctl','s1a'],[new Rope(200,2.5,7,40),'s1b','s2'],[new Rope(280,2.5,20,40),'mic','desk']];
+ setup(){const E=ends(0,0);this.ropes=[[new Rope(200,2.5,7,24),'ctl','s1a'],[new Rope(200,2.5,7,24),'s1b','s2'],[new Rope(280,2.5,20,24),'mic','desk']];
   for(const[rp,a,b]of this.ropes)rp.init(E[a][0],E[a][1],b&&E[b][0],b&&E[b][1]);this.r=0;this.t=0;this.run(0,0,120)}
  run(r,t,k){const E=ends(r,t),ob=obstacles(r,t);for(const[rp,a,b]of this.ropes)for(let j=0;j<k;j++)rp.step(E[a][0],E[a][1],b&&E[b][0],b&&E[b][1],ob,10)}
- at(r,t,settle=30){if(this.out&&r===this.r&&t===this.t)return this.out;if(!this.ropes)this.setup();const dr=r-this.r,dt=t-this.t,nS=Math.ceil(Math.max(Math.abs(dr),Math.abs(dt))/2);
-  for(let i=1;i<=nS;i++)this.run(this.r+dr*i/nS,this.t+dt*i/nS,6);this.r=r;this.t=t;this.run(r,t,settle);{const E=ends(r,t),ob=obstacles(r,t);for(const[rp,a,b]of this.ropes){rp.step(E[a][0],E[a][1],E[b][0],E[b][1],ob,80,true);rp.q=rp.p.map(v=>v.slice())}}
+ at(r,t,settle=30,quick=false){if(this.out&&r===this.r&&t===this.t&&(quick||!this.rough))return this.out;if(!this.ropes)this.setup();const dr=r-this.r,dt=t-this.t,nS=Math.ceil(Math.max(Math.abs(dr),Math.abs(dt))/2);
+  for(let i=1;i<=nS;i++)this.run(this.r+dr*i/nS,this.t+dt*i/nS,quick?2:4);this.r=r;this.t=t;this.rough=quick;this.run(r,t,quick?2:settle);if(!quick){const E=ends(r,t),ob=obstacles(r,t);for(const[rp,a,b]of this.ropes){rp.step(E[a][0],E[a][1],E[b][0],E[b][1],ob,80,true);rp.q=rp.p.map(v=>v.slice())}}
   const out=this.ropes.map(([rp,a,b])=>{const taut=a!=='mic'&&rp.stretch()>1.02;return[tubeMesh(rp.p,rp.rad,10),a==='mic'?C.blk:taut?C.taut:C.cab,taut]});
   // microphone cable: Ø5, 280 drawn, from the cap's tip to a point on the desk; the real one runs on to the computer
   this.out=out;return out}}
@@ -224,8 +228,8 @@ function pose(p,lv,r,t){if(lv>=2)p=rotAbout(p,J2,0,-t*D2R);if(lv>=1){const a=(r-
  p=[J1[0]+x*co+z*s,p[1],J1[2]-x*s+z*co]}return p}
 
 const LIGHT=(()=>{const l=[0.45,-0.75,0.95],m=Math.hypot(...l);return l.map(x=>x/m)})();
-const EXP={'Controller in its case':[40,0],'Controller':[40,0],'Riser':[0,25],'0008 bracket A':[0,55],'Rotation servo':[0,85],'Rudder plate':[-30,85],'0008 bracket B':[-60,85],'Tilt servo':[-95,85],'Rudder plates':[-95,85],'0007 bracket C':[-140,85],'Silver tube':[-185,85],'Brass cap':[-185,85],'Cradle':[-185,85],'Pickup':[-185,85],'Clamp':[-185,85],'Watch':[-245,85]};
-function poseX(p,name,lv,r,t,ex){const o=EXP[name];if(!ex||!o)return pose(p,lv,r,t);const q=pose([p[0],p[1]+o[0]*ex,p[2]],lv,r,t);return[q[0],q[1],q[2]+o[1]*ex]}
+const EXP={'Controller in its case':[40,0],'Controller':[40,0],'Lower spacer':[0,22],'Upper spacer':[0,44],'110 mm M6 bolt':[0,40,-55],'75 mm M6 bolt':[0,40,-55],'0008 bracket A':[0,68],'M6 nut':[0,92],'Rotation servo':[0,125],'Horn':[-30,125],'0008 bracket B':[-60,125],'Tilt servo':[-95,125],'Horn and idler disk':[-95,125],'0007 bracket C':[-140,125],'Short M6 bolt':[-168,125],'Silver tube':[-205,125],'Brass cap':[-205,125],'Cradle':[-205,125],'Pickup':[-205,125],'Clamp':[-205,125],'Watch':[-265,125]};
+function poseX(p,name,lv,r,t,ex){const o=EXP[name];if(!ex||!o)return pose(p,lv,r,t);const q=pose([p[0],p[1]+o[0]*ex,p[2]],lv,r,t);return[q[0]+(o[2]||0)*ex,q[1],q[2]+o[1]*ex]}
 function render(cv,ov,o){const dpr=Math.min(2,window.devicePixelRatio||1)*(o.fast?0.6:1);
  const W=Math.max(2,Math.round(cv.clientWidth*dpr)),H=Math.max(2,Math.round(cv.clientHeight*dpr));cv.width=W;cv.height=H;
  const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H);const px=img.data;const zb=new Float32Array(W*H);const idb=new Uint8Array(W*H);
@@ -251,7 +255,7 @@ function render(cv,ov,o){const dpr=Math.min(2,window.devicePixelRatio||1)*(o.fas
   const A=proj([x0,y0,0]),B=proj([x1,y0,0]),Cq=proj([x1,y1,0]),Dq=proj([x0,y1,0]);if(A[2]>0&&B[2]>0&&Cq[2]>0&&Dq[2]>0){raster(A,B,Cq,dc,1);raster(A,Cq,Dq,dc,1)}}
  const posed=[];
  const ex=o.ex||0;for(const pt of parts){for(const t of pt.t){const a=poseX(t[0],pt.name,pt.lv,o.r,o.t,ex),b=poseX(t[1],pt.name,pt.lv,o.r,o.t,ex),c=poseX(t[2],pt.name,pt.lv,o.r,o.t,ex);posed.push([a,b,c,t[3]])}}
- if(o.cables&&!ex)for(const [m,col] of (o.sim?o.sim.at(o.r,o.t):cables(o.r,o.t)))for(const t of m)posed.push([t[0],t[1],t[2],col]);
+ if(o.cables&&!ex)for(const [m,col] of (o.sim?o.sim.at(o.r,o.t,30,!!o.fast):cables(o.r,o.t)))for(const t of m)posed.push([t[0],t[1],t[2],col]);
  // shadow: project onto desk along light
  for(const [a,b,c] of posed){const sh=p=>{const k=p[2]/LIGHT[2];return proj([p[0]-LIGHT[0]*k,p[1]-LIGHT[1]*k,0])};const A=sh(a),B=sh(b),Cc=sh(c);if(A[2]>0&&B[2]>0&&Cc[2]>0)raster(A,B,Cc,null,255)}
  for(const [a,b,c,col] of posed){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const nl=Math.hypot(...n);if(nl<1e-9)continue;n=n.map(x=>x/nl);
@@ -268,7 +272,7 @@ function render(cv,ov,o){const dpr=Math.min(2,window.devicePixelRatio||1)*(o.fas
    if(o.labels){oc.font=`600 ${13*s}px system-ui,sans-serif`;oc.fillText(txt,B[0]+6*s,B[1]-6*s)}};
   ax([0,35,J1[2]],[0,-150,J1[2]],'#5fd4dc','Rotation axis');
   const a0=pose([-60,J2[1],J2[2]],1,o.r,o.t),a1=pose([62,J2[1],J2[2]],1,o.r,o.t);ax(a0,a1,'#ffc94a','Tilt axis')}
- if(o.labels){oc.font=`600 ${13*s}px system-ui,sans-serif`;const cx=W/2;const items=LABELS.map(([t,lv,p])=>{const q=proj(poseX(p,t,lv,o.r,o.t,ex));return{t,x:q[0],y:q[1],left:q[0]<cx}});
+ if(o.labels){oc.font=`600 ${13*s}px system-ui,sans-serif`;const cx=W/2;const items=LABELS.filter(L=>!L[3]||ex>0.3).map(([t,lv,p])=>{const q=proj(poseX(p,t,lv,o.r,o.t,ex));return{t,x:q[0],y:q[1],left:q[0]<cx}});
   for(const side of[true,false]){const L=items.filter(i=>i.left===side).sort((a,b)=>a.y-b.y);let last=-1e9;const gap=18*s;for(const it of L){it.ly=Math.max(it.y,last+gap);last=it.ly}
    const over=last-(H-8*s);if(over>0)for(const it of L)it.ly-=over;
    for(const it of L){const lx=side?Math.min(it.x-30*s,W*0.30):Math.max(it.x+30*s,W*0.70);oc.strokeStyle='#ffffffb0';oc.lineWidth=1*s;oc.beginPath();oc.moveTo(it.x,it.y);oc.lineTo(lx,it.ly);oc.stroke();
@@ -285,9 +289,10 @@ function sync(){{const[z,w]=lowest(st.r,st.t);document.getElementById('clr').tex
 let anim=0;function goTo(r,t){cancelAnimationFrame(anim);const r0=st.r,t0=st.t,T0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:700;
  const step=now=>{const k=dur?Math.min(1,(now-T0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;st.r=Math.round(r0+(r-r0)*e);st.t=Math.round(t0+(t-t0)*e);fast=k<1;sync();if(k<1)anim=requestAnimationFrame(step);else{fast=false;draw()}};anim=requestAnimationFrame(step)}
 posEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=POS[b.dataset.i];goTo(p[1],p[2])});
-rot.addEventListener('input',()=>{st.r=+rot.value;sync()});
-const expEl=document.getElementById('exp');expEl.addEventListener('input',()=>{st.ex=expEl.value/100;document.getElementById('expv').textContent=expEl.value+'%';if(!camMoved){const k=st.ex;st.yaw=52+48*k;st.pitch=22-6*k;st.zoom=1.55-0.45*k;st.target=[-18+10*k,-55-115*k,H-32+45*k]}draw()});
-let camMoved=false;document.getElementById('main').addEventListener('pointerdown',()=>{camMoved=true});tilt.addEventListener('input',()=>{st.t=+tilt.value;sync()});
+let still=0;const moving=()=>{fast=true;clearTimeout(still);still=setTimeout(()=>{fast=false;draw()},180)};
+rot.addEventListener('input',()=>{moving();st.r=+rot.value;sync()});
+const expEl=document.getElementById('exp');expEl.addEventListener('input',()=>{st.ex=expEl.value/100;document.getElementById('expv').textContent=expEl.value+'%';if(!camMoved){const k=st.ex;st.yaw=52+48*k;st.pitch=22-6*k;st.zoom=1.55-0.45*k;st.target=[-18+5*k,-55-125*k,H-32+60*k]}draw()});
+let camMoved=false;document.getElementById('main').addEventListener('pointerdown',()=>{camMoved=true});tilt.addEventListener('input',()=>{moving();st.t=+tilt.value;sync()});
 document.getElementById('lab').addEventListener('change',e=>{st.labels=e.target.checked;draw()});
 document.getElementById('axe').addEventListener('change',e=>{st.axes=e.target.checked;draw()});
 document.getElementById('cab').addEventListener('change',e=>{st.cables=e.target.checked;draw()});
