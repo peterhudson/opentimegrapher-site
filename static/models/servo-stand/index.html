@@ -337,5 +337,6 @@ document.querySelector('#tbl tbody').innerHTML=ROWS.map(r=>`<tr><td>${r[0]}</td>
 sync();
 }
 </script>
+<script>{const tell=()=>{try{parent.postMessage({otgModelHeight:document.documentElement.scrollHeight},'*')}catch(e){}};new ResizeObserver(tell).observe(document.body);addEventListener('load',tell);tell()}</script>
 </body>
 </html>
