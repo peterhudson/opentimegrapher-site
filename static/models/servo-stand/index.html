@@ -70,8 +70,8 @@ pre,.scroll{overflow-x:auto}
 <label><input type="checkbox" id="axe" checked> Axes</label>
 <label><input type="checkbox" id="cab" checked> Cables</label>
 </div>
-<p class="hint">Pick a position or move the sliders. Explode pulls the parts apart in the order you build them. Drag to look around and scroll to zoom. The cables remember where they have been, so moving through several positions and back shows them wind up.</p>
-<button id="front" type="button">Front view</button>
+<p class="hint">Pick a position or move the sliders. Explode pulls the parts apart in the order you build them. Drag to look around, scroll to zoom, and right-drag or shift-drag to pan. Centre and fit brings it back. The cables remember where they have been, so moving through several positions and back shows them wind up.</p>
+<div class="pos"><button id="front" type="button">Front view</button><button id="fit" type="button">Centre and fit</button></div>
 <label style="margin-top:16px">Riser</label>
 <div class="pos" id="riser"><button type="button" data-l="54" aria-pressed="false">Stock</button><button type="button" data-l="99.47" aria-pressed="true">With the two 22 mm spacers</button></div>
 <p class="hint" id="clr" aria-live="polite"></p>
@@ -281,31 +281,36 @@ function render(cv,ov,o){const dpr=Math.min(2,window.devicePixelRatio||1)*(o.fas
 
 const POS=[['6D',0,0],['3D',90,0],['12D',180,0],['9D',-90,0],['DU',90,90],['DD',90,-90],['Check: rotate 45°',45,0],['Check: tilt 45° at 3D',90,45]];
 const st={ex:0,cables:true,r:0,t:0,yaw:52,pitch:22,dist:560,zoom:1.55,target:[-18,-55,H-32],labels:true,axes:true,bg:[110,26,31],mat:C.mat};
-const cv=document.getElementById('cv'),ov=document.getElementById('ov'),rot=document.getElementById('rot'),tilt=document.getElementById('tilt');
+window.otgView=st;window.otgFit=()=>{st.panned=false;recentre(true)};const cv=document.getElementById('cv'),ov=document.getElementById('ov'),rot=document.getElementById('rot'),tilt=document.getElementById('tilt');
 const mainSim=new CableSim();let raf=0,fast=false;const draw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render(cv,ov,{...st,fast,sim:mainSim})})};
 const posEl=document.getElementById('pos');posEl.innerHTML=POS.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
-function sync(){{const[z,w]=lowest(st.r,st.t);document.getElementById('clr').textContent=`Lowest moving part in this pose: ${w.toLowerCase()}, ${Math.round(z)} mm above the desk.`}document.getElementById('rotv').textContent=(st.r>0?'+':'')+st.r+'°';document.getElementById('tiltv').textContent=(st.t>0?'+':'')+st.t+'°';rot.value=st.r;tilt.value=st.t;
+function recentre(fitZoom){if(st.panned)return;let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];const ex=st.ex||0;
+ for(const pt of parts)for(let j=0;j<pt.t.length;j+=3){const q=poseX(pt.t[j][0],pt.name,pt.lv,st.r,st.t,ex);for(let k=0;k<3;k++){if(q[k]<a[k])a[k]=q[k];if(q[k]>b[k])b[k]=q[k]}}
+ st.target=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];if(fitZoom){const W=fig.clientWidth||600,Hh=fig.clientHeight||500,y=st.yaw*D2R,p=st.pitch*D2R,tg=st.target,eye=[tg[0]+st.dist*Math.cos(p)*Math.sin(y),tg[1]-st.dist*Math.cos(p)*Math.cos(y),tg[2]+st.dist*Math.sin(p)],f=[-Math.cos(p)*Math.sin(y),Math.cos(p)*Math.cos(y),-Math.sin(p)],r=[Math.cos(y),Math.sin(y),0],u=[-Math.sin(p)*Math.sin(y),Math.sin(p)*Math.cos(y),Math.cos(p)];let mx=1e-6,up=1e-6,dn=1e-6;for(let i=0;i<8;i++){const c=[i&1?b[0]:a[0],i&2?b[1]:a[1],i&4?b[2]:a[2]],d=c.map((v,k)=>v-eye[k]),z=d[0]*f[0]+d[1]*f[1]+d[2]*f[2],X=(d[0]*r[0]+d[1]*r[1])/z,Y=(d[0]*u[0]+d[1]*u[1]+d[2]*u[2])/z;mx=Math.max(mx,Math.abs(X));up=Math.max(up,Y);dn=Math.max(dn,-Y)}const m=Math.min(W,Hh),wx=(st.labels?0.3:0.44)*W;st.zoom=Math.max(0.4,Math.min(4,wx/(m*mx),0.47*Hh/(m*up),0.43*Hh/(m*dn)))}}
+function sync(){recentre(false);{const[z,w]=lowest(st.r,st.t);document.getElementById('clr').textContent=`Lowest moving part in this pose: ${w.toLowerCase()}, ${Math.round(z)} mm above the desk.`}document.getElementById('rotv').textContent=(st.r>0?'+':'')+st.r+'°';document.getElementById('tiltv').textContent=(st.t>0?'+':'')+st.t+'°';rot.value=st.r;tilt.value=st.t;
  posEl.querySelectorAll('button').forEach(b=>{const p=POS[b.dataset.i];b.setAttribute('aria-pressed',String(p[1]===st.r&&p[2]===st.t))});draw()}
 let anim=0;function goTo(r,t){cancelAnimationFrame(anim);const r0=st.r,t0=st.t,T0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:700;
  const step=now=>{const k=dur?Math.min(1,(now-T0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;st.r=Math.round(r0+(r-r0)*e);st.t=Math.round(t0+(t-t0)*e);fast=k<1;sync();if(k<1)anim=requestAnimationFrame(step);else{fast=false;draw()}};anim=requestAnimationFrame(step)}
 posEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=POS[b.dataset.i];goTo(p[1],p[2])});
 let still=0;const moving=()=>{fast=true;clearTimeout(still);still=setTimeout(()=>{fast=false;draw()},180)};
 rot.addEventListener('input',()=>{moving();st.r=+rot.value;sync()});
-const expEl=document.getElementById('exp');expEl.addEventListener('input',()=>{st.ex=expEl.value/100;document.getElementById('expv').textContent=expEl.value+'%';if(!camMoved){const k=st.ex;st.yaw=52+48*k;st.pitch=22-6*k;st.zoom=1.55-0.45*k;st.target=[-18+5*k,-55-125*k,H-32+60*k]}draw()});
+const expEl=document.getElementById('exp');expEl.addEventListener('input',()=>{st.ex=expEl.value/100;document.getElementById('expv').textContent=expEl.value+'%';if(!camMoved){const k=st.ex;st.yaw=52+48*k;st.pitch=22-6*k}recentre(true);draw()});
 let camMoved=false;document.getElementById('main').addEventListener('pointerdown',()=>{camMoved=true});tilt.addEventListener('input',()=>{moving();st.t=+tilt.value;sync()});
-document.getElementById('lab').addEventListener('change',e=>{st.labels=e.target.checked;draw()});
+document.getElementById('lab').addEventListener('change',e=>{st.labels=e.target.checked;recentre(true);draw()});
 document.getElementById('axe').addEventListener('change',e=>{st.axes=e.target.checked;draw()});
 document.getElementById('cab').addEventListener('change',e=>{st.cables=e.target.checked;draw()});
 function lowest(r,t){let best=1e9,who='';for(const pt of parts){if(pt.lv<1)continue;for(const tr of pt.t)for(const p of tr.slice(0,3)){const z=pose(p,pt.lv,r,t)[2];if(z<best){best=z;who=pt.name}}}return[best,who]}
 window.lowest=lowest;window.cab=cables;window.CableSim=CableSim;window.ends=ends;window.obstacles=obstacles;window.buildModel=(l)=>build(l);
 const riserEl=document.getElementById('riser');
-riserEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;build(+b.dataset.l);mainSim.reset();riserEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));st.target=[-18,-55,H-32];sync();drawViews()});
+riserEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;build(+b.dataset.l);mainSim.reset();riserEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));st.panned=false;recentre(true);sync();drawViews()});
 document.getElementById('front').addEventListener('click',()=>{st.yaw=0;st.pitch=8;draw()});
+document.getElementById('fit').addEventListener('click',()=>{st.panned=false;recentre(true);draw()});
 const fig=document.getElementById('main');let drag=null;
-fig.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch};fig.setPointerCapture(e.pointerId);fast=true});
-fig.addEventListener('pointermove',e=>{if(!drag)return;st.yaw=drag.yaw+(e.clientX-drag.x)*0.4;st.pitch=Math.max(-5,Math.min(80,drag.pitch+(e.clientY-drag.y)*0.3));draw()});
+fig.addEventListener('contextmenu',e=>e.preventDefault());
+fig.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch,pan:e.button===2||e.button===1||e.shiftKey,tg:st.target.slice()};fig.setPointerCapture(e.pointerId);fast=true});
+fig.addEventListener('pointermove',e=>{if(!drag)return;if(drag.pan){const y=st.yaw*D2R,p=st.pitch*D2R,r=[Math.cos(y),Math.sin(y),0],u=[-Math.sin(p)*Math.sin(y),Math.sin(p)*Math.cos(y),Math.cos(p)],k=st.dist/(Math.min(fig.clientWidth,fig.clientHeight)*st.zoom),dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;st.target=drag.tg.map((v,i)=>v-r[i]*dx+u[i]*dy);st.panned=true;draw();return}st.yaw=drag.yaw+(e.clientX-drag.x)*0.4;st.pitch=Math.max(-5,Math.min(80,drag.pitch+(e.clientY-drag.y)*0.3));draw()});
 const end=()=>{if(drag){drag=null;fast=false;draw()}};fig.addEventListener('pointerup',end);fig.addEventListener('pointercancel',end);
-fig.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(0.8,Math.min(4,st.zoom*Math.exp(-e.deltaY*0.0012)));draw()},{passive:false});
+fig.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(0.4,Math.min(4,st.zoom*Math.exp(-e.deltaY*0.0012)));draw()},{passive:false});
 const ro=new ResizeObserver(draw);ro.observe(fig);
 // small views from the front, the way you sit at the stand
 const VIEWS=[['6D, the rest pose',0,0],['3D',90,0],['DU: rotation 90°, tilt 90°',90,90],['Rotation 45° clockwise',45,0]];
@@ -334,7 +339,7 @@ const ROWS=[
 ['Controller to servo 1 cable','Rotation (one end)','200 long, from the controller\'s servo connector to one of servo 1\'s ports. Simulated at its true length, R7 bend limit, colliding with the stand; amber if a pose pulls it taut.','Peter; ports from the STS3215 drawing'],
 ['Servo 1 to servo 2 cable','Both','200 long, sleeved 2.5 × 5.5 (drawn round), servo 1\'s other port to a port on servo 2. Simulated the same way, so it wraps round the riser instead of passing through it.','Peter']];
 document.querySelector('#tbl tbody').innerHTML=ROWS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="src">${r[3]}</td></tr>`).join('');
-sync();
+recentre(true);sync();
 }
 </script>
 <script>{const tell=()=>{try{parent.postMessage({otgModelHeight:document.documentElement.scrollHeight},'*')}catch(e){}};new ResizeObserver(tell).observe(document.body);addEventListener('load',tell);tell()}</script>
