@@ -59,7 +59,7 @@ pre,.scroll{overflow-x:auto}
 <div class="fig" id="main"><canvas id="cv"></canvas><canvas id="ov"></canvas></div>
 <div class="ctl">
 <label for="rot">Rotation <output id="rotv">0°</output></label>
-<input id="rot" type="range" min="-180" max="180" step="1" value="0">
+<input id="rot" type="range" min="-360" max="360" step="1" value="0">
 <label for="tilt">Tilt <output id="tiltv">0°</output></label>
 <input id="tilt" type="range" min="-90" max="90" step="1" value="0">
 <label for="exp">Explode <output id="expv">0%</output></label>
@@ -69,11 +69,13 @@ pre,.scroll{overflow-x:auto}
 <input id="tubej" type="range" min="0" max="270" step="1" value="0">
 <label for="cradj">Cradle manual joint <output id="cradjv">on the pad</output></label>
 <input id="cradj" type="range" min="0" max="90" step="1" value="0">
-<p class="hint">Manual joints, turned by hand. At 0 both are set: the I mark on the silver tube is whole and the cradle sits on the pad. The tube joint turns up to 270° (at 6D the watch first swings toward your left); the cradle turns up to 90° forward off the pad (at 6D its top comes toward you). The pad sits on a flat at the tube's end, inside the cutout in the cradle where the tube goes in. Moving either one starts the cables fresh.</p>
+<p class="hint">Manual joints, turned by hand. At 0 both are set: the I mark on the silver tube is whole and the cradle sits on the pad. The tube joint turns up to 270° (at 6 down the watch first swings toward your left); the cradle turns up to 90° forward off the pad (at 6 down its top comes toward you). The pad sits on a flat at the tube's end, inside the cutout in the cradle where the tube goes in. Moving either one starts the cables fresh.</p>
 <div class="tog">
 <label><input type="checkbox" id="lab" checked> Labels</label>
 <label><input type="checkbox" id="axe" checked> Axes</label>
-<label><input type="checkbox" id="cab" checked> Cables</label>
+<label><input type="checkbox" id="cab0" checked> Controller cable</label>
+<label><input type="checkbox" id="cab1" checked> Tilt cable</label>
+<label><input type="checkbox" id="cab2" checked> Microphone cable</label>
 </div>
 <p class="hint">Pick a position or move the sliders. Explode pulls the parts apart in the order you build them. Drag to look around, scroll to zoom, and right-drag or shift-drag to pan. Centre and fit brings it back. The cables remember where they have been, so moving through several positions and back shows them wind up.</p>
 <div class="pos"><button id="front" type="button">Front view</button><button id="fit" type="button">Centre and fit</button></div>
@@ -87,7 +89,7 @@ pre,.scroll{overflow-x:auto}
 
 <section class="band"><div class="wrap">
 <details><summary>Parts and dimensions</summary>
-<p class="src">Millimetres. X to your right, Y away from you (toward the back of the U), Z up, origin on the desk under the riser. Positions of the moving parts are given at 3D (rotation +90°), where the silver tube is level and the cradle upright. Source says where each number came from.</p>
+<p class="src">Millimetres. X to your right, Y away from you (toward the back of the U), Z up, origin on the desk under the riser. Positions of the moving parts are given at 3 down (rotation +90°), where the silver tube is level and the cradle upright. Source says where each number came from.</p>
 <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Part</th><th>Moves with</th><th>Size and place</th><th>Source</th></tr></thead><tbody></tbody></table></div>
 </details>
 </div></section>
@@ -186,14 +188,14 @@ box(CX-0.5,CX+9,dy+0.3,dy+0.6,wz-0.55,wz+0.55,C.hand);box(CX-0.9,CX+0.9,dy+0.3,d
 // the crown, on the 3 side, toward the clamp: a neck, then a fluted head
 cyl(2,CX,FY+6.2,wz-21,wz-19.5,1.6,C.steel,16);
 {const poly=[];for(let i=0;i<32;i++){const th=i/32*2*Math.PI,r=i%2?3.1:3.6;poly.push([r*Math.cos(th),r*Math.sin(th)])}extrude(2,CX,FY+6.2,poly,wz-CR,wz-21,C.crown)}
-// The manual joints, applied in the build frame (3D, Y toward you). The cradle's hinge turns it about its own axis, its top toward you at 6D;
+// The manual joints, applied in the build frame (3 down, Y toward you). The cradle's hinge turns it about its own axis, its top toward you at 6 down;
 // the tube's seam turns the lower piece and everything on it about the tube's axis. 0 = set.
 for(const pt of parts){const lo=LOWER.has(pt.name),cr=CRADLED.has(pt.name);if(!lo&&!cr)continue;for(const t of pt.t)for(let i=0;i<3;i++)t[i]=manual(t[i],lo,cr)}
 // flip to the model frame: +Y away from you
 for(const pt of parts)for(const t of pt.t)for(let i=0;i<3;i++)t[i]=[t[i][0],-t[i][1],t[i][2]];
 J1=[0,0,h];J2=[0,-Y,h];
-LABELS=[['Stand base',0,[-48.5,70,7.5]],['Controller',0,[27,-40,15]],['Riser',0,[0,0,17+24]],['Rotation servo',0,[-12.4,0,RT+20]],['0008 bracket A',0,[10,18,RT+8]],['0008 bracket B',1,[18,33,h+8]],['Tilt servo',1,[16,64,h-10]],['0007 bracket C',2,[20.6,Y+20,h+8]],['Silver tube',2,[-20,TY,h+12]],['Brass cap',2,[25,TY,h+7]],['Cradle',2,[CX-21,TY,h-25]],['Pickup',2,[CX+7.5,FY+12,pz]],['Clamp',2,[CX+8,FY+14,wz-35]],['Watch',2,[CX+20,FY+10,wz]],...(SP?[['Lower spacer',0,[8.5,0,(M.feet+15+54+RT)/2-(RT-M.feet-15-54)/4]],['Upper spacer',0,[8.5,0,(M.feet+15+54+RT)/2+(RT-M.feet-15-54)/4]]]:[]),[(SP?'110':'75')+' mm M6 bolt',0,[3,0,RT-45],1],['M6 nut',0,[5.6,0,RT+4.5],1],['Horn',1,[0,21,h+10],1],['Horn and idler disk',2,[-18.6,Y,h+10],1],['Short M6 bolt',2,[3,Y+31,h],1]]
- .map(([t,l,p,x])=>[t,l,(q=>[q[0],-q[1],q[2]])(manual(p,LOWER.has(t),CRADLED.has(t))),x]);}
+LABELS=[['Stand base',0,[-48.5,70,7.5]],['Controller',0,[27,-40,15]],['Riser',0,[0,0,17+24]],['Rotation servo',0,[-12.4,0,RT+20]],['0008 bracket A',0,[10,18,RT+8]],['0008 bracket B',1,[18,33,h+8]],['Tilt servo',1,[16,64,h-10]],['0007 bracket C',2,[20.6,Y+20,h+8]],['Silver tube',2,[-20,TY,h+12]],['Brass cap',2,[25,TY,h+7]],['Cradle',2,[CX-21,TY,h-25]],['Pickup',2,[CX+7.5,FY+12,pz]],['Clamp',2,[CX+8,FY+14,wz-35]],['Watch',2,[CX+20,FY+10,wz]],...(SP?[['Lower spacer',0,[8.5,0,(M.feet+15+54+RT)/2-(RT-M.feet-15-54)/4]],['Upper spacer',0,[8.5,0,(M.feet+15+54+RT)/2+(RT-M.feet-15-54)/4]]]:[]),[(SP?'110':'75')+' mm M6 bolt',0,[3,0,RT-45],1],['M6 nut',0,[5.6,0,RT+4.5],1],['Horn',1,[0,21,h+10],1],['Horn and idler disk',2,[-18.6,Y,h+10],1],['Short M6 bolt',2,[3,Y+31,h],1],['I mark',2,[M.seam,TY+12.5,h+3]],['Pad',2,[-54,TY+M.padFlat+1.6,h+8]],['Silver tube manual joint',2,[M.seam,TY,h-12.5]],['Cradle manual joint',2,[CX,TY+21,h]]]
+ .map(([t,l,p,x])=>[t,l,(q=>[q[0],-q[1],q[2]])(manual(p,LOWER.has(t)||t==='Pad'||t==='Cradle manual joint',CRADLED.has(t))),x]);}
 build(98.57);
 // Cables, re-drawn for each pose (illustrative routes; lengths and bends are not simulated).
 function bez(p0,p1,p2,p3,n=24){const o=[];for(let i=0;i<=n;i++){const s=i/n,u=1-s;o.push([0,1,2].map(k=>u*u*u*p0[k]+3*u*u*s*p1[k]+3*u*s*s*p2[k]+s*s*s*p3[k]))}return o}
@@ -208,56 +210,98 @@ function obstacles(r,t){const W=(p,lv)=>pose([p[0],-p[1],p[2]],lv,r,t),D=(p,n,lv
  const cap=(a,b,rad,lv)=>caps.push([W(a,lv),W(b,lv),rad]);
  const bx=(c,hs,lv)=>boxes.push([W(c,lv),[D(c,[1,0,0],lv),D(c,[0,1,0],lv),D(c,[0,0,1],lv)],hs]);
  cap([0,0,M.feet+15],[0,0,RT],7,0);
- for(const sx of[-1,1]){cap([sx*48.5,83.5,z],[sx*48.5,20,z],7.5,0);cap([sx*48.5,20,z],[sx*34.4,5.9,z],7.5,0);cap([sx*34.4,5.9,z],[sx*28.5,0,z],7.5,0)}cap([-28.5,0,z],[28.5,0,z],7.5,0);
+ // the base's legs stand on the desk, so nothing passes under them: each leg is solid down to the desk
+ for(const zz of[z,0])for(const sx of[-1,1]){cap([sx*48.5,83.5,zz],[sx*48.5,20,zz],7.5,0);cap([sx*48.5,20,zz],[sx*34.4,5.9,zz],7.5,0);cap([sx*34.4,5.9,zz],[sx*28.5,0,zz],7.5,0)}for(const zz of[z,0])cap([-28.5,0,zz],[28.5,0,zz],7.5,0);
  bx([0,0,RT+24.615],[12.37,16,22.615],0);bx([0,0,RT+7.95],[10.25,18.1,7.95],0);bx([0,-31.25,11],[27.25,22.75,11],0);
  bx([0,20.135,h],[10,4.14,10],1);bx([0,33.22,h],[18.1,6.95,10.25],1);bx([0,48.885,h],[16,22.615,12.37],1);
- bx([0,Y+7.7,h],[20.6,18.2,10.5],2);cap([-45,TY,h],[33,TY,h],12,2);cap(manual([CX,TY,h-46],true,true),manual([CX,TY,h+52],true,true),21,2);
+ bx([0,Y+7.7,h],[20.6,18.2,10.5],2);cap([-40,TY,h],[4,TY,h],12,2);cap([16,TY,h],[24,TY,h],7.5,2);cap(manual([CX,TY,h-46],true,true),manual([CX,TY,h+52],true,true),21,2);
  return{caps,boxes}}
-// Cable ends in the pose: [point, outward direction]. Each servo has two ports on its countershaft (bottom) face, 26 from its output end.
+// Cable ends in the pose: [point, outward direction, the plug's width (estimated)]. Each servo has two ports on its countershaft (bottom) face, 26 from its output end.
 function ends(r,t){const W=(p,lv)=>pose([p[0],-p[1],p[2]],lv,r,t),D=(p,n,lv)=>{const a=W(p,lv),b=W(p.map((v,i)=>v+n[i]),lv);return b.map((v,i)=>v-a[i])};
- const RT=M.feet+15+M.riserL+M.fit,h=H,e=(p,n,lv)=>[W(p,lv),D(p,n,lv)];
- return{ctl:e([8,-17.3,22],[0,0,1],0),s1a:e([5,-16,RT+21.23],[0,-1,0],0),s1b:e([-5,-16,RT+21.23],[0,-1,0],0),s2:e([-16,45.5,h+5],[-1,0,0],1),mic:e([33,M.tubeY,h],[1,0,0],2),desk:[[130,30,2.5],[-1,0,0]]}}
-// A cable as a chain of points (position-based dynamics): fixed length, a minimum bend radius, gravity, and it can't pass through the stand or the desk.
-class Rope{constructor(L,rad,bendR,n){this.n=n;this.seg=L/(n-1);this.rad=rad;const th=this.seg/bendR;this.minD=2*this.seg*Math.cos(Math.min(th,1.2)/2);this.stiff=0.04;this.p=null;this.q=null}
- init(A,nA,B,nB){let path;if(B){path=fixedCable(A,nA,B,nB,this.seg*(this.n-1))[0]}else{path=[];for(let i=0;i<this.n;i++){const d=i*this.seg;path.push([A[0]+nA[0]*Math.min(d,40),A[1]+nA[1]*Math.min(d,40),A[2]+nA[2]*Math.min(d,40)-Math.max(0,d-40)])}}
-  const L=[0];for(let i=1;i<path.length;i++)L.push(L[i-1]+Math.hypot(...[0,1,2].map(k=>path[i][k]-path[i-1][k])));const tot=L[L.length-1];this.p=[];let j=0;
-  for(let i=0;i<this.n;i++){const d=tot*i/(this.n-1);while(j<path.length-2&&L[j+1]<d)j++;const f=(d-L[j])/((L[j+1]-L[j])||1);this.p.push([0,1,2].map(k=>path[j][k]+(path[j+1][k]-path[j][k])*f))}
-  this.q=this.p.map(v=>v.slice())}
- pin(A,nA,B,nB){const s=this.seg,P=this.p;P[0]=A.slice();P[1]=A.map((v,i)=>v+nA[i]*s);if(B){const n=this.n;P[n-1]=B.slice();P[n-2]=B.map((v,i)=>v+nB[i]*s)}}
- step(A,nA,B,nB,ob,k,still){const P=this.p,Q=this.q,n=this.n,s=this.seg,lo=2,hi=B?n-2:n;
-  if(!still)for(let i=lo;i<hi;i++){const v=P[i],o=Q[i];for(let c=0;c<3;c++){const x=v[c];v[c]+= (x-o[c])*0.8+(c===2?-0.05:0);o[c]=x}}
-  for(let it=0;it<k;it++){this.pin(A,nA,B,nB);
-   for(let i=0;i<n-1;i++){const a=P[i],b=P[i+1],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1e-9,e=(l-s)/l;
-    const wa=(i<lo)?0:1,wb=(i+1>=hi)?0:1;if(wa+wb===0)continue;for(let c=0;c<3;c++){a[c]+=d[c]*e*wa/(wa+wb);b[c]-=d[c]*e*wb/(wa+wb)}}
-   if(!still)for(let i=0;i<n-2;i++){const a=P[i],b=P[i+2],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d)||1e-9;if(l>=this.minD)continue;const e=(l-this.minD)/l*0.15;
-    const wa=(i<lo)?0:1,wb=(i+2>=hi)?0:1;if(wa+wb===0)continue;for(let c=0;c<3;c++){a[c]+=d[c]*e*wa/(wa+wb)*2;b[c]-=d[c]*e*wb/(wa+wb)*2}}
-   if(!still)for(let i=Math.max(1,lo);i<Math.min(n-1,hi);i++){const a=P[i-1],b=P[i+1],v=P[i];for(let c=0;c<3;c++)v[c]+=((a[c]+b[c])/2-v[c])*this.stiff}
-   for(let i=lo;i<hi;i++)collide(P[i],this.rad,ob)}
-  this.pin(A,nA,B,nB)}
- stretch(){let m=0;for(let i=0;i<this.n-1;i++)m+=Math.hypot(...[0,1,2].map(c=>this.p[i+1][c]-this.p[i][c]));return m/(this.seg*(this.n-1))}}
+ const RT=M.feet+15+M.riserL+M.fit,h=H,e=(p,n,w,lv)=>[W(p,lv),D(p,n,lv),D(p,w,lv)];
+ return{ctl:e([8,-17.3,22],[0,0,1],[1,0,0],0),s1a:e([5,-16,RT+21.23],[0,-1,0],[1,0,0],0),s1b:e([-5,-16,RT+21.23],[0,-1,0],[1,0,0],0),s2:e([16,45.5,h+5],[1,0,0],[0,0,1],1),mic:e([33,M.tubeY,h],[1,0,0],[0,1,0],2),desk:[[60,120,2.5],[-0.37,-0.93,0],[0,0,1]]}}
+// A cable as a springy rod, solved for the shape it rests in. It is a chain of equal pieces hinged at joints, so its length is
+// exact and its first piece leaves the plug straight. Each joint bends and twists against a spring (the cable's stiffness),
+// never bends tighter than the cable's smallest radius, and a flat cable has no joint that bends across its width at all.
+// The shape is the one where springs, gravity, the far plug and contact with the stand and desk balance (Gauss-Newton steps),
+// started from wherever the cable was, so turning the stand winds it as the real one would.
+// c: {L, w, t, bendR, flat, droop (mm a 100 mm length held out level sags, the easy way), twist (twist stiffness / bending)}.
+const VV={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
+// rotate frame columns [d1,d2,d3] about unit axis u by angle th
+function rotV(v,u,th){const c=Math.cos(th),s=Math.sin(th),k=VV.dot(u,v),x=VV.cross(u,v);return[v[0]*c+x[0]*s+u[0]*k*(1-c),v[1]*c+x[1]*s+u[1]*k*(1-c),v[2]*c+x[2]*s+u[2]*k*(1-c)]}
+function cholSolve(H,g,m){const L=new Float64Array(m*m);for(let i=0;i<m;i++)for(let j=0;j<=i;j++){let s=H[i*m+j];for(let k=0;k<j;k++)s-=L[i*m+k]*L[j*m+k];
+  if(i===j){if(s<=1e-12)return null;L[i*m+i]=Math.sqrt(s)}else L[i*m+j]=s/L[j*m+j]}
+ const y=new Float64Array(m);for(let i=0;i<m;i++){let s=g[i];for(let k=0;k<i;k++)s-=L[i*m+k]*y[k];y[i]=s/L[i*m+i]}
+ const x=new Float64Array(m);for(let i=m-1;i>=0;i--){let s=y[i];for(let k=i+1;k<m;k++)s-=L[k*m+i]*x[k];x[i]=s/L[i*m+i]}return x}
+class Rope{constructor(c,n){this.c=c;this.n=n;this.seg=c.L/(n-1);this.rad=c.flat?c.t/2+0.5:c.w/2;
+  // stiffness from the droop of 100 mm held out level, with gravity 1 per mm of cable: EI = q L^4 / (8 droop)
+  this.EI=Math.pow(100,4)/(8*c.droop);this.Kb=this.EI/this.seg;this.Kt=this.Kb*(c.twist||0.5);this.thMax=this.seg/c.bendR;
+  this.m=2*(n-2);this.th=new Float64Array(this.m);this.lam=1e-3;this.taut=false;this.gs=1}
+ // joint j (1..n-2) has dofs 2(j-1), 2(j-1)+1: flat [twist, easy bend]; round [bend about d1, bend about d2]
+ fk(A,nA,wA,th){const n=this.n,s=this.seg,P=[A.slice()],F=[];let d3=VV.unit(nA),d1=VV.unit(VV.sub(wA,VV.mul(d3,VV.dot(wA,d3)))),d2=VV.cross(d3,d1);
+  F.push([d1,d2,d3]);P.push(VV.add(A,VV.mul(d3,s)));const ax=[];
+  for(let j=1;j<n-1;j++){const k=2*(j-1);let u0,u1;
+   if(this.c.flat){u0=d3;d1=rotV(d1,u0,th[k]);d2=rotV(d2,u0,th[k]);u1=d1;d2=rotV(d2,u1,th[k+1]);d3=rotV(d3,u1,th[k+1])}
+   else{u0=d1;d2=rotV(d2,u0,th[k]);d3=rotV(d3,u0,th[k]);u1=d2;d1=rotV(d1,u1,th[k+1]);d3=rotV(d3,u1,th[k+1])}
+   ax.push(u0,u1);F.push([d1,d2,d3]);P.push(VV.add(P[j],VV.mul(d3,s)))}
+  return{P,F,ax}}
+ // residuals with weights: far plug (both of its points), the plug's width, contact depths
+ resid(S,B,nB,wB,ob){const R=[],n=this.n,P=S.P;
+  if(B){const W=this.Kb*(this.c.flat?0.4:3);const b2=VV.add(B,VV.mul(nB,this.seg));for(let c=0;c<3;c++){R.push({j:n-1,dir:c,r:P[n-1][c]-B[c],w:W})}for(let c=0;c<3;c++)R.push({j:n-2,dir:c,r:P[n-2][c]-b2[c],w:W});
+   if(this.c.flat&&wB){const d1=S.F[n-2][0],uB=VV.cross(VV.mul(nB,-1),wB);R.push({tw:true,r:VV.dot(d1,uB),uB,w:this.Kt*4})}}
+  for(let j=2;j<(B?n-2:n);j++){const v=P[j].slice();collide(v,this.rad,ob);const push=VV.sub(v,P[j]),d=Math.hypot(...push);if(d>1e-9){R.push({j,nrm:VV.mul(push,1/d),r:-d,w:this.Kb*5})}}
+  return R}
+ energy(th,S,R){let e=0;for(let k=0;k<this.m;k++){const K=(this.c.flat&&k%2===0)?this.Kt:this.Kb;e+=0.5*K*th[k]*th[k]}const q=this.seg*this.gs;for(let j=2;j<this.n;j++)e+=q*S.P[j][2];for(const r of R)e+=0.5*r.w*r.r*r.r;return e}
+ solve(A,nA,wA,B,nB,wB,ob,iters){const m=this.m,n=this.n;let th=this.th,S=this.fk(A,nA,wA,th),R=this.resid(S,B,nB,wB,ob),E=this.energy(th,S,R);
+  for(let it=0;it<iters;it++){const g=new Float64Array(m),H=new Float64Array(m*m);
+   for(let k=0;k<m;k++){const K=(this.c.flat&&k%2===0)?this.Kt:this.Kb;g[k]+=K*th[k];H[k*m+k]+=K}
+   // gravity: dofs at joint j move points beyond j
+   {let S0=[0,0,0],S1=[0,0,0];const q=this.seg*this.gs;for(let j=n-1;j>=1;j--){if(j>=2){const Fj=[0,0,q];S0=VV.add(S0,Fj);S1=VV.add(S1,VV.cross(S.P[j],Fj))}
+     if(j<=n-2){const piv=S.P[j],tq=VV.sub(S1,VV.cross(piv,S0));for(const k of[2*(j-1),2*(j-1)+1])g[k]+=VV.dot(S.ax[k],tq)}}}
+   // residual jacobians
+   for(const r of R){const J=new Float64Array(m);
+    if(r.tw){const d1=S.F[n-2][0];for(let k=0;k<m;k++)J[k]=VV.dot(VV.cross(S.ax[k],d1),r.uB)}
+    else{const pj=S.P[r.j];for(let k=0;k<m;k++){const jj=(k>>1)+1;if(jj>=r.j)break;const dp=VV.cross(S.ax[k],VV.sub(pj,S.P[jj]));J[k]=r.nrm?VV.dot(r.nrm,dp):dp[r.dir]}}
+    for(let a=0;a<m;a++){if(!J[a])continue;g[a]+=r.w*r.r*J[a];for(let b=0;b<m;b++)if(J[b])H[a*m+b]+=r.w*J[a]*J[b]}}
+   let accepted=false;for(let tries=0;tries<8&&!accepted;tries++){const Hl=H.slice();for(let k=0;k<m;k++)Hl[k*m+k]+=this.lam*(H[k*m+k]+1);const neg=g.map(v=>-v);const d=cholSolve(Hl,neg,m);
+    if(!d){this.lam*=10;continue}const t2=new Float64Array(m);for(let k=0;k<m;k++)t2[k]=th[k]+d[k];this.limit(t2);const S2=this.fk(A,nA,wA,t2),R2=this.resid(S2,B,nB,wB,ob),E2=this.energy(t2,S2,R2);
+    if(E2<=E){th=t2;S=S2;R=R2;E=E2;this.lam=Math.max(1e-6,this.lam/3);accepted=true}else this.lam*=4}
+   if(!accepted)break}
+  this.th=th;this.S=S;this.p=S.P;this.taut=!!B&&Math.hypot(...VV.sub(S.P[n-1],B))>1.5;this.R=R;return S}
+ limit(t){const L=this.thMax;for(let j=0;j<this.n-2;j++){const k=2*j;if(this.c.flat){t[k+1]=Math.max(-L,Math.min(L,t[k+1]))}else{const r=Math.hypot(t[k],t[k+1]);if(r>L){t[k]*=L/r;t[k+1]*=L/r}}}}
+ stretch(){return this.taut?1.05:1}
+ mesh(){const P=this.p,F=this.S.F,n=this.n,out=[],rings=[],c=this.c;const sec=[];
+  if(c.flat){const hw=c.w/2,r=c.t/2;for(const sx of[1,-1])for(let j=0;j<=6;j++){const a=-Math.PI/2+j/6*Math.PI;sec.push([sx*(hw-r+r*Math.cos(a)),sx*r*Math.sin(a)])}}else for(let j=0;j<10;j++){const a=j/10*2*Math.PI;sec.push([Math.cos(a)*c.w/2,Math.sin(a)*c.w/2])}
+  for(let i=0;i<n;i++){const f0=F[Math.max(0,i-1)],f1=F[Math.min(n-2,i)],d1=VV.unit(VV.add(f0[0],f1[0])),d2=VV.unit(VV.add(f0[1],f1[1]));rings.push(sec.map(([a,b])=>[0,1,2].map(k=>P[i][k]+d1[k]*a+d2[k]*b)))}
+  const m=sec.length;for(let i=0;i<n-1;i++)for(let j=0;j<m;j++){const A=rings[i][j],B=rings[i][(j+1)%m],Cc=rings[i+1][(j+1)%m],Dd=rings[i+1][j];out.push([A,B,Cc],[A,Cc,Dd])}
+  for(const[ri,pi]of[[0,0],[n-1,n-1]])for(let j=0;j<m;j++)out.push([P[pi],rings[ri][j],rings[ri][(j+1)%m]]);return out}}
 function collide(v,rad,ob){if(v[2]<rad)v[2]=rad;
  for(const[a,b,R]of ob.caps){const ab=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L2=ab[0]**2+ab[1]**2+ab[2]**2;let u=((v[0]-a[0])*ab[0]+(v[1]-a[1])*ab[1]+(v[2]-a[2])*ab[2])/L2;u=Math.max(0,Math.min(1,u));
   const c=[a[0]+ab[0]*u,a[1]+ab[1]*u,a[2]+ab[2]*u],d=[v[0]-c[0],v[1]-c[1],v[2]-c[2]],l=Math.hypot(...d),m=R+rad;if(l<m){const f=l>1e-6?d.map(x=>x/l):[0,0,1];for(let k=0;k<3;k++)v[k]=c[k]+f[k]*m}}
  for(const[c,ax,hs]of ob.boxes){const d=[v[0]-c[0],v[1]-c[1],v[2]-c[2]],loc=ax.map(e=>d[0]*e[0]+d[1]*e[1]+d[2]*e[2]);let inside=true,best=1e9,bi=0;
   for(let k=0;k<3;k++){const pen=hs[k]+rad-Math.abs(loc[k]);if(pen<=0){inside=false;break}if(pen<best){best=pen;bi=k}}
-  if(inside){const sgn=loc[bi]>=0?1:-1;for(let k=0;k<3;k++)v[k]+=ax[bi][k]*sgn*best}}}
+  if(inside){const sgn=loc[bi]>=0?1:-1;for(let k=0;k<3;k++)v[k]+=ax[bi][k]*sgn*best}}
+ if(v[2]<rad)v[2]=rad}
 // One simulation per view: the cables keep their shape between poses, so turning the stand winds them the way it would on the bench.
+// Peter, 9 Dec: the servo cables are sleeved flat, 2.5 × 5.5, and bend no tighter than R7 the easy way (across the thickness)
+// and hardly at all the other way; the microphone cable is Ø5 and bends no tighter than R20. Both spring back.
+// Their stiffness is an estimate, as how far 100 mm held out level sags: 5 mm for a servo cable (the easy way), 4 for the microphone cable. Peter, 11 Dec: the real cables hold their shape with self-tension, not droop.
+const CABLE={servo:{L:203,w:5.5,t:2.5,bendR:7,flat:true,droop:5,twist:2},mic:{L:400,w:5,t:5,bendR:20,flat:false,droop:4}};
 class CableSim{constructor(){this.reset()}
  reset(){this.r=0;this.t=0;this.ropes=null;this.out=null}
- setup(){const E=ends(0,0);this.ropes=[[new Rope(200,2.5,7,24),'ctl','s1a'],[new Rope(200,2.5,7,24),'s1b','s2'],[new Rope(280,2.5,20,24),'mic','desk']];
-  for(const[rp,a,b]of this.ropes)rp.init(E[a][0],E[a][1],b&&E[b][0],b&&E[b][1]);this.r=0;this.t=0;this.run(0,0,120)}
- run(r,t,k){const E=ends(r,t),ob=obstacles(r,t);for(const[rp,a,b]of this.ropes)for(let j=0;j<k;j++)rp.step(E[a][0],E[a][1],b&&E[b][0],b&&E[b][1],ob,10)}
+ setup(){this.ropes=[[new Rope(CABLE.servo,40),'ctl','s1a'],[new Rope(CABLE.servo,40),'s1b','s2'],[new Rope(CABLE.mic,40),'mic','desk']];this.r=0;this.t=0;for(const x of this.ropes)x[0].gs=1;this.run(0,0,200);for(const x of this.ropes)x[0].gs=1;this.run(0,0,150)}
+ run(r,t,k){const E=ends(r,t),ob=obstacles(r,t);for(const[rp,a,b]of this.ropes)rp.solve(E[a][0],E[a][1],E[a][2],b&&E[b][0],b&&E[b][1],b&&E[b][2],ob,k)}
  at(r,t,settle=30,quick=false){if(this.out&&r===this.r&&t===this.t&&(quick||!this.rough))return this.out;if(!this.ropes)this.setup();const dr=r-this.r,dt=t-this.t,nS=Math.ceil(Math.max(Math.abs(dr),Math.abs(dt))/2);
-  for(let i=1;i<=nS;i++)this.run(this.r+dr*i/nS,this.t+dt*i/nS,quick?2:4);this.r=r;this.t=t;this.rough=quick;this.run(r,t,quick?2:settle);if(!quick){const E=ends(r,t),ob=obstacles(r,t);for(const[rp,a,b]of this.ropes){rp.step(E[a][0],E[a][1],E[b][0],E[b][1],ob,80,true);rp.q=rp.p.map(v=>v.slice())}}
-  const out=this.ropes.map(([rp,a,b])=>{const taut=a!=='mic'&&rp.stretch()>1.02;return[tubeMesh(rp.p,rp.rad,10),a==='mic'?C.blk:taut?C.taut:C.cab,taut]});
-  // microphone cable: Ø5, 280 drawn, from the cap's tip to a point on the desk; the real one runs on to the computer
+  for(let i=1;i<=nS;i++)this.run(this.r+dr*i/nS,this.t+dt*i/nS,quick?2:4);this.r=r;this.t=t;this.rough=quick;this.run(r,t,quick?3:settle);
+  const out=this.ropes.map(([rp,a,b])=>{const taut=!!b&&rp.taut;return[rp.mesh(),taut?C.taut:a==='mic'?C.blk:C.cab,taut]});
   this.out=out;return out}}
 function cables(r,t){const s=new CableSim();return s.at(r,t,80)}
 
 function rotAbout(p,c,ax,ang){const s=Math.sin(ang),co=Math.cos(ang);const x=p[0]-c[0],y=p[1]-c[1],z=p[2]-c[2];
  if(ax===0)return[c[0]+x,c[1]+y*co-z*s,c[2]+y*s+z*co];return[c[0]+x*co+z*s,c[1]+y,c[2]-x*s+z*co]}
 // tilt: +t about +X through J2 (level 2); rotation r clockwise seen from +Y = right-hand -r about +Y through J1 (levels 1,2)
-function pose(p,lv,r,t){if(lv>=2)p=rotAbout(p,J2,0,-t*D2R);if(lv>=1){const a=(r-90)*D2R; /* parts are built with the tube level; the stand's 6D has the tube upright (crown toward the clamp), a quarter turn on */const x=p[0]-J1[0],z=p[2]-J1[2];const co=Math.cos(a),s=Math.sin(a);
+function pose(p,lv,r,t){if(lv>=2)p=rotAbout(p,J2,0,-t*D2R);if(lv>=1){const a=(r-90)*D2R; /* parts are built with the tube level; the stand's 6 down has the tube upright (crown toward the clamp), a quarter turn on */const x=p[0]-J1[0],z=p[2]-J1[2];const co=Math.cos(a),s=Math.sin(a);
  // right-hand about +Y: x' = x cos + z sin, z' = -x sin + z cos
  p=[J1[0]+x*co+z*s,p[1],J1[2]-x*s+z*co]}return p}
 
@@ -289,7 +333,7 @@ function render(cv,ov,o){const dpr=Math.min(2,window.devicePixelRatio||1)*(o.fas
   const A=proj([x0,y0,0]),B=proj([x1,y0,0]),Cq=proj([x1,y1,0]),Dq=proj([x0,y1,0]);if(A[2]>0&&B[2]>0&&Cq[2]>0&&Dq[2]>0){raster(A,B,Cq,dc,1);raster(A,Cq,Dq,dc,1)}}
  const posed=[];
  const ex=o.ex||0;for(const pt of parts){for(const t of pt.t){const a=poseX(t[0],pt.name,pt.lv,o.r,o.t,ex),b=poseX(t[1],pt.name,pt.lv,o.r,o.t,ex),c=poseX(t[2],pt.name,pt.lv,o.r,o.t,ex);posed.push([a,b,c,t[3]])}}
- if(o.cables&&!ex)for(const [m,col] of (o.sim?o.sim.at(o.r,o.t,30,!!o.fast):cables(o.r,o.t)))for(const t of m)posed.push([t[0],t[1],t[2],col]);
+ if(o.cables&&!ex)(o.sim?o.sim.at(o.r,o.t,30,!!o.fast):cables(o.r,o.t)).forEach(([m,col],i)=>{if(o.show&&!o.show[i])return;for(const t of m)posed.push([t[0],t[1],t[2],col])});
  // shadow: project onto desk along light
  for(const [a,b,c] of posed){const sh=p=>{const k=p[2]/LIGHT[2];return proj([p[0]-LIGHT[0]*k,p[1]-LIGHT[1]*k,0])};const A=sh(a),B=sh(b),Cc=sh(c);if(A[2]>0&&B[2]>0&&Cc[2]>0)raster(A,B,Cc,null,255)}
  for(const [a,b,c,col] of posed){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const nl=Math.hypot(...n);if(nl<1e-9)continue;n=n.map(x=>x/nl);
@@ -305,7 +349,9 @@ function render(cv,ov,o){const dpr=Math.min(2,window.devicePixelRatio||1)*(o.fas
    const ang=Math.atan2(B[1]-A[1],B[0]-A[0]);oc.fillStyle=colr;oc.beginPath();oc.moveTo(B[0],B[1]);oc.lineTo(B[0]-11*s*Math.cos(ang-0.4),B[1]-11*s*Math.sin(ang-0.4));oc.lineTo(B[0]-11*s*Math.cos(ang+0.4),B[1]-11*s*Math.sin(ang+0.4));oc.fill();
    if(o.labels){oc.font=`600 ${13*s}px system-ui,sans-serif`;oc.fillText(txt,B[0]+6*s,B[1]-6*s)}};
   ax([0,35,J1[2]],[0,-150,J1[2]],'#5fd4dc','Rotation axis');
-  const a0=pose([-60,J2[1],J2[2]],1,o.r,o.t),a1=pose([62,J2[1],J2[2]],1,o.r,o.t);ax(a0,a1,'#ffc94a','Tilt axis')}
+  const a0=pose([-60,J2[1],J2[2]],1,o.r,o.t),a1=pose([62,J2[1],J2[2]],1,o.r,o.t);ax(a0,a1,'#ffc94a','Tilt axis');
+  const J=(p,lo)=>pose((q=>[q[0],-q[1],q[2]])(manual(p,lo,false)),2,o.r,o.t),TY=M.tubeY,CX=M.cradleX;
+  const hz=J1[2];ax(J([M.seam+40,TY,hz],false),J([CX-30,TY,hz],false),'#c9a0ff','Tube joint axis');ax(J([CX,TY,hz-75],true),J([CX,TY,hz+80],true),'#8ef0a8','Cradle joint axis')}
  if(o.labels){oc.font=`600 ${13*s}px system-ui,sans-serif`;const cx=W/2;const items=LABELS.filter(L=>!L[3]||ex>0.3).map(([t,lv,p])=>{const q=proj(poseX(p,t,lv,o.r,o.t,ex));return{t,x:q[0],y:q[1],left:q[0]<cx}});
   for(const side of[true,false]){const L=items.filter(i=>i.left===side).sort((a,b)=>a.y-b.y);let last=-1e9;const gap=18*s;for(const it of L){it.ly=Math.max(it.y,last+gap);last=it.ly}
    const over=last-(H-8*s);if(over>0)for(const it of L)it.ly-=over;
@@ -313,8 +359,8 @@ function render(cv,ov,o){const dpr=Math.min(2,window.devicePixelRatio||1)*(o.fas
     oc.fillStyle='#fff';oc.beginPath();oc.arc(it.x,it.y,2.4*s,0,7);oc.fill();const tw=oc.measureText(it.t).width;const tx=side?Math.max(4*s,lx-tw-4*s):Math.min(W-tw-4*s,lx+4*s);oc.fillStyle='#fff';oc.fillText(it.t,tx,it.ly+4*s)}}}
 }
 
-const POS=[['6D',0,0],['3D',90,0],['12D',180,0],['9D',-90,0],['DU',90,90],['DD',90,-90],['Check: rotate 45°',45,0],['Check: tilt 45° at 3D',90,45]];
-const st={ex:0,cables:true,r:0,t:0,yaw:52,pitch:22,dist:560,zoom:1.55,target:[-18,-55,H-32],labels:true,axes:true,bg:[110,26,31],mat:C.mat};
+const POS=[['6 down',0,0],['3 down',90,0],['12 down',180,0],['9 down',-90,0],['Dial up',90,90],['Dial down',90,-90],['Check: rotate 45°',45,0],['Check: tilt 45° at 3 down',90,45]];
+const st={ex:0,cables:true,show:[true,true,true],r:0,t:0,yaw:52,pitch:22,dist:560,zoom:1.55,target:[-18,-55,H-32],labels:true,axes:true,bg:[110,26,31],mat:C.mat};
 window.otgView=st;window.otgFit=()=>{st.panned=false;recentre(true)};const cv=document.getElementById('cv'),ov=document.getElementById('ov'),rot=document.getElementById('rot'),tilt=document.getElementById('tilt');
 const mainSim=new CableSim();let raf=0,fast=false;const draw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render(cv,ov,{...st,fast,sim:mainSim})})};
 const posEl=document.getElementById('pos');posEl.innerHTML=POS.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
@@ -335,7 +381,7 @@ let jt=0;function joints(e){M.tubeJ=+document.getElementById('tubej').value;M.cr
 ['tubej','cradj'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('input',joints);el.addEventListener('change',joints)});
 document.getElementById('lab').addEventListener('change',e=>{st.labels=e.target.checked;recentre(true);draw()});
 document.getElementById('axe').addEventListener('change',e=>{st.axes=e.target.checked;draw()});
-document.getElementById('cab').addEventListener('change',e=>{st.cables=e.target.checked;draw()});
+[0,1,2].forEach(i=>document.getElementById('cab'+i).addEventListener('change',e=>{st.show[i]=e.target.checked;draw()}));
 function lowest(r,t){let best=1e9,who='';for(const pt of parts){if(pt.lv<1)continue;for(const tr of pt.t)for(const p of tr.slice(0,3)){const z=pose(p,pt.lv,r,t)[2];if(z<best){best=z;who=pt.name}}}return[best,who]}
 window.lowest=lowest;window.cab=cables;window.CableSim=CableSim;window.ends=ends;window.obstacles=obstacles;window.buildModel=(l)=>build(l);
 const riserEl=document.getElementById('riser');
@@ -350,7 +396,7 @@ const end=()=>{if(drag){drag=null;fast=false;draw()}};fig.addEventListener('poin
 fig.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(0.4,Math.min(4,st.zoom*Math.exp(-e.deltaY*0.0012)));draw()},{passive:false});
 const ro=new ResizeObserver(draw);ro.observe(fig);
 // small views from the front, the way you sit at the stand
-const VIEWS=[['6D, the rest pose',0,0],['3D',90,0],['DU: rotation 90°, tilt 90°',90,90],['Rotation 45° clockwise',45,0]];
+const VIEWS=[['6 down, the start position',0,0],['3 down',90,0],['Dial up: rotation 90°, tilt 90°',90,90],['Rotation 45° clockwise',45,0]];
 const vEl=document.getElementById('views');vEl.innerHTML=VIEWS.map((v,i)=>`<figure><div class="fig"><canvas id="v${i}"></canvas><canvas id="vo${i}"></canvas></div><figcaption>${v[0]}</figcaption></figure>`).join('');
 const drawViews=()=>VIEWS.forEach((v,i)=>render(document.getElementById('v'+i),document.getElementById('vo'+i),{r:v[1],t:v[2],yaw:12,pitch:10,dist:560,zoom:1.7,target:[-15,-50,H-17],labels:false,axes:false,cables:true,bg:[110,26,31],mat:C.mat}));
 const ro2=new ResizeObserver(()=>drawViews());ro2.observe(vEl);
@@ -370,11 +416,11 @@ const ROWS=[
 ['Microphone cradle','Tilt','Ø42 tube, upright, axis at x −66, y −98.9, from z h−46 to h+52 (98 long, tube centre 52 from the pickup end). Flat facing you, 14 from the axis, 31.3 wide.','Peter; flat width follows from Ø42 and 35'],
 ['Pickup','Tilt','2 thick (z), 3 in from the cradle\'s top end: base 15 wide × 9 out from the flat, two ears 4 wide reaching 16 out.','Peter'],
 ['Clamp','Tilt','16 (x) × 15 (out from the flat) × 35 (z), on the flat below the watch, touching the end of its crown.','Peter'],
-['Watch','Tilt','Illustrative Ø40 × 12 case on the flat, touching the pickup at its 9 side; dial facing you with 12, 3, 6 and 9 on it, hands at 3 o’clock, crown (Ø7.2, 4.2 out) down into the clamp at 3D, 12 to your right (so 12 is up at 6D).','Drawing only'],
-['Microphone cable','Tilt (one end)','Ø5, 280 drawn, from the cap\'s tip to a fixed point on the desk; bends no tighter than R20. Simulated like the servo cables.','Peter; desk end illustrative'],
+['Watch','Tilt','Illustrative Ø40 × 12 case on the flat, touching the pickup at its 9 side; dial facing you with 12, 3, 6 and 9 on it, hands at 3 o’clock, crown (Ø7.2, 4.2 out) down into the clamp at 3 down, 12 to your right (so 12 is up at 6 down).','Drawing only'],
+['Microphone cable','Tilt (one end)','Ø5 round, 400 from the cap\'s tip to where it leaves the desk, held there (Peter: about 65 cm in all, 40 cm to the desk edge, which acts as a fixed point). The edge is drawn 12 cm behind the riser and 6 cm to your right, an estimate. Bends either way but no tighter than R20. Springiness: 100 mm held out level sags about 4 mm (estimate).','Peter (Ø5, R20, 40 cm to the desk edge); edge position and springiness estimates'],
 ['Controller in its case','—','The printed enclosure (54.5 × 45.5 × 22) on the desk outside the U, behind the back bar, centred on the riser (y +8.5 to +54). Servo connector leaves the slot in its top, at x +8.','Peter\'s STLs; placement per Peter'],
-['Controller to servo 1 cable','Rotation (one end)','200 long, from the controller\'s servo connector to one of servo 1\'s ports. Simulated at its true length, R7 bend limit, colliding with the stand; amber if a pose pulls it taut.','Peter; ports from the STS3215 drawing'],
-['Servo 1 to servo 2 cable','Both','200 long, sleeved 2.5 × 5.5 (drawn round), servo 1\'s other port to a port on servo 2. Simulated the same way, so it wraps round the riser instead of passing through it.','Peter']];
+['Controller to servo 1 cable','Rotation (one end)','203 (8 in) long, sleeved flat 5.5 × 2.5, from the controller\'s servo connector to one of servo 1\'s ports. Bends only the easy (flat) way, no tighter than R7, and twists to turn; it does not bend edgeways. Springiness: 100 mm held out flat sags about 5 mm (estimate). Amber if a pose pulls it taut.','Peter (length, size, R7, no edgeways bend); springiness and plug angles estimates'],
+['Servo 1 to servo 2 cable','Both','203 (8 in) long, sleeved flat 5.5 × 2.5, servo 1\'s other port to a port on servo 2, on the side that is on top at 6 down (Peter\'s photos, 11 Dec). Same springiness and bend limits as the controller cable, so it winds round the riser as the stand rotates instead of passing through it.','Peter (length, size, R7); springiness estimate']];
 document.querySelector('#tbl tbody').innerHTML=ROWS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="src">${r[3]}</td></tr>`).join('');
 recentre(true);sync();
 }
