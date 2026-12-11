@@ -345,7 +345,7 @@ document.getElementById('fit').addEventListener('click',()=>{st.panned=false;rec
 const fig=document.getElementById('main');let drag=null;
 fig.addEventListener('contextmenu',e=>e.preventDefault());
 fig.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch,pan:e.button===2||e.button===1||e.shiftKey,tg:st.target.slice()};fig.setPointerCapture(e.pointerId);fast=true});
-fig.addEventListener('pointermove',e=>{if(!drag)return;if(drag.pan){const y=st.yaw*D2R,p=st.pitch*D2R,r=[Math.cos(y),Math.sin(y),0],u=[-Math.sin(p)*Math.sin(y),Math.sin(p)*Math.cos(y),Math.cos(p)],k=st.dist/(Math.min(fig.clientWidth,fig.clientHeight)*st.zoom),dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;st.target=drag.tg.map((v,i)=>v-r[i]*dx+u[i]*dy);st.panned=true;draw();return}st.yaw=drag.yaw+(e.clientX-drag.x)*0.4;st.pitch=Math.max(-5,Math.min(80,drag.pitch+(e.clientY-drag.y)*0.3));draw()});
+fig.addEventListener('pointermove',e=>{if(!drag)return;if(drag.pan){const y=st.yaw*D2R,p=st.pitch*D2R,r=[Math.cos(y),Math.sin(y),0],u=[-Math.sin(p)*Math.sin(y),Math.sin(p)*Math.cos(y),Math.cos(p)],k=st.dist/(Math.min(fig.clientWidth,fig.clientHeight)*st.zoom),dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;st.target=drag.tg.map((v,i)=>v-r[i]*dx+u[i]*dy);st.panned=true;draw();return}st.yaw=drag.yaw-(e.clientX-drag.x)*0.4;st.pitch=Math.max(-5,Math.min(80,drag.pitch+(e.clientY-drag.y)*0.3));draw()});
 const end=()=>{if(drag){drag=null;fast=false;draw()}};fig.addEventListener('pointerup',end);fig.addEventListener('pointercancel',end);
 fig.addEventListener('wheel',e=>{e.preventDefault();st.zoom=Math.max(0.4,Math.min(4,st.zoom*Math.exp(-e.deltaY*0.0012)));draw()},{passive:false});
 const ro=new ResizeObserver(draw);ro.observe(fig);
