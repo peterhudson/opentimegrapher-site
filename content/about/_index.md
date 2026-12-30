@@ -9,6 +9,8 @@ Open Timegrapher listens to a mechanical watch through a microphone and times ev
 
 - **Quick Listen.** One press to see rate, amplitude and beat error, the paper strip and the Tick Tock profile.
 - **Watches.** A history of each watch you own or service, with every take, a Positions Test and a Power Reserve Test.
+- **Several watches at once.** Each watch on its own microphone, in its own tab.
+- **Motorised stands.** A stand you [build yourself](/blog/2026-12-09-servo-stand/) turns the watch through its positions, and a test plan runs several tests in a row.
 - **Long takes.** A command line tool that analyses recordings from a few minutes to several days.
 - **AI assistants.** An MCP server lets chat apps such as Claude Desktop run the same measurements.
 
@@ -28,6 +30,6 @@ The [roadmap](https://github.com/peterhudson/timegrapher/blob/main/ROADMAP.md) l
 
 Issues labelled [agent-ready](https://github.com/peterhudson/timegrapher/labels/agent-ready) are open to anyone outside the team, whether you write the code yourself or with an AI coding agent. Claim one with a comment, then follow [the contributing guide](https://github.com/peterhudson/timegrapher/blob/main/CONTRIBUTING.md#picking-up-an-issue-with-or-without-an-ai-agent).
 
-## Swiss lever only
+## Which escapements
 
-The engine measures Swiss lever escapements. Other escapements are out of scope.
+The engine measures Swiss lever escapements. Co-axial escapements are read in beta: their amplitude is an estimate, not yet checked against a reference. Other escapements are out of scope.

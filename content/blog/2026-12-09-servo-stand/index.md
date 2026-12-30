@@ -84,4 +84,4 @@ If you want one, there's a 3D-printable enclosure for the controller board on Pr
 
 Congrats, you now have a servo-powered timegrapher microphone stand!
 
-**A caveat:** the current release of Open Timegrapher (v1.2.0) can't drive servos yet. I'm actively building that support for v1.3.0, and I think I should be able to release it before Christmas. But it is December, so things might be a little slower over the holidays. So if you want to build a DIY automated stand, you now know how, and there will be software to drive it very soon.
+**Update, 29 December 2026:** Open Timegrapher 1.3 is out, and it drives this stand. [Download it here](/download/). New servos all come set to the same bus ID, so first [give one of yours another ID](/guide/03d-diy-reference-stand/#giving-each-servo-its-own-bus-id). Then [A Motorised Stand](/guide/03c-motorised-stand/) in the user guide shows you how to connect the stand and set it up.
