@@ -39,7 +39,7 @@ At every stop the stand moved, waited 15 seconds for the watch to settle, and li
 
 - Two readings of the same position typically differed by 1.6 s/d. For 13 of the 49 positions they differed by more than 3 s/d.
 - In the worst case, 3 Down with the dial leaning 30° up, the watch read +0.2 s/d, and half an hour later +7.1 s/d.
-- A position's first reading was typically about 2 s/d away from its final value. The positions themselves span 14 s/d, so one pass would have shown the broad shape, but not the details.
+- A position's first reading was typically 1.3 s/d away from its final value, and sometimes much more. The positions themselves span 14 s/d, so one pass would have shown the broad shape, but not the details.
 
 Measuring again did three jobs:
 
@@ -57,9 +57,9 @@ We did this twice. The first run used 26 positions in steps of 45°. Peter then 
 
 *The same sphere laid flat, like a map of the world. It's an equal-area map, so every patch keeps its true share of the sphere. 12 Down is on both edges because that's where the sphere is cut.*
 
-The coarse map has the right broad shape. To test it properly, we used it to predict the 44 new positions before comparing. It typically missed by 1.9 s/d, and by 4.1 s/d at worst. Guessing the same average everywhere would typically have missed by 2.7 s/d, so 45° steps told us something, but not everything.
+The coarse map has the right broad shape. To test it properly, we used it to predict the 44 new positions before comparing. Its misses came to 1.9 s/d (root mean square), and the worst was 4.1 s/d. Guessing the same average everywhere would have missed by 2.7 s/d, so 45° steps told us something, but not everything.
 
-Before the run we had set a limit for calling 45° too coarse: a miss of more than twice what measurement noise explains. It came out at 1.95 times. By our own rule that's a near miss, not a finding. And because the watch was wound and remounted between the runs, part of the difference could be the watch itself.
+Before the run we had set a limit for calling 45° too coarse: a miss of more than twice what measurement noise explains. It came out at 1.95 times. By our own rule that's a near miss, not a finding. As planned, we first lined the two runs up at the six positions they share, where the second run read 1.7 s/d faster. Without that step the misses are smaller: 1.6 s/d, and 3.4 s/d at worst. And because the watch was wound and remounted between the runs, part of the difference could be the watch itself.
 
 ## The gear train gets in the way
 
@@ -104,7 +104,7 @@ python3 sphere_test.py map one-watch-50
 python3 sphere_test.py run my-watch --lift 52 --bph 28800 --tour
 ```
 
-Use your own movement's lift angle and beat rate. Stay with it for the whole tour, ready to switch off the stand's power, and check that the watch, the strap and the cables clear the frame everywhere. Do this again whenever you remount the watch. Then measure, and draw the result:
+Use your own movement's lift angle and beat rate. Stay with it for the whole tour, ready to switch off the stand's power, and check that the watch, the strap and the cables clear the frame everywhere. Do this again whenever you remount the watch. Each time it starts, the script says where the app thinks the stand is and waits for you to confirm that the real one matches. Then measure, and draw the result:
 
 ```
 python3 sphere_test.py run my-watch --lift 52 --bph 28800

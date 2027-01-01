@@ -75,7 +75,7 @@ box(.05,.42,.02,0xffffff,-.16,.12,.27,.95);box(.04,.6,.02,0xffffff,.25,.15,.28,-
 const cr=new T.Mesh(new T.CylinderGeometry(.13,.13,.2,24),m(0xb9bcc0));cr.rotation.z=Math.PI/2;cr.position.x=1.08;w.add(cr);
 for(const y of [1,-1])box(.86,.75,.2,0xa7aaae,0,1.15*y,-.04);
 // labels
-const labs=[...hours.map((h,i)=>({t:h+' Down',v:[Math.sin(i*Math.PI/4),Math.cos(i*Math.PI/4),0],big:i%2==0})),{t:'Dial up',v:[0,0,1],big:1},{t:'Dial down',v:[0,0,-1],big:1}].filter(l=>l.big).map(l=>{const e=document.createElement('div');e.className='lab';e.textContent=l.t;stage.append(e);return{e,v:new T.Vector3(...l.v)}});
+const labs=[...hours.map((h,i)=>({t:h+' Down',v:[Math.sin(i*Math.PI/4),Math.cos(i*Math.PI/4),0],big:i%2==0})),{t:'Dial up',v:[0,0,1],big:1},{t:'Dial down',v:[0,0,-1],big:1}].filter(l=>l.big).map(l=>{const e=document.createElement('div');e.className='lab';e.textContent=l.t;stage.append(e);return{e,h:e.offsetWidth/2+6,v:new T.Vector3(...l.v)}});
 let W=1,H=1;const q=g.quaternion,ex=(x,y)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,0));q.copy(ex(-.75,-.35));
 let goal=null,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,held=null,hover=null,last=0;
 const size=()=>{W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.position.z=(W<H?H/W:1)*4.9;cam.updateProjectionMatrix()};const ro=new ResizeObserver(size);ro.observe(stage);size();
@@ -116,7 +116,7 @@ $('shape').oninput=e=>{bump=e.target.value/100;shape()};
 const up=new T.Vector3(0,1,0),frame=t=>{const dt=Math.min(50,t-last);last=t;if(spin&&!flat)q.premultiply(new T.Quaternion().setFromAxisAngle(up,dt*.00035));if(goal){q.slerp(goal,.14);if(q.angleTo(goal)<.01)goal=null}
  R.setScissorTest(false);R.setViewport(0,0,W,H);R.clear();if(!flat)R.render(sc,cam);
  const z=Math.min(150,W*.27);w.quaternion.copy(flat?pose(spot?new T.Vector3(spot.x,spot.y,spot.z):new T.Vector3(0,1,0)):q);R.setScissorTest(true);R.setScissor(8,4,z,z);R.setViewport(8,4,z,z);R.clearDepth();R.render(sw,mini);
- g.updateMatrixWorld();for(const l of labs){const r=rad(value(l.v.x,l.v.y,l.v.z)),p=l.v.clone().multiplyScalar(r+.14).applyQuaternion(q),f=p.z>-.1;l.e.style.opacity=f?1:0;p.project(cam);l.e.style.transform=`translate(${(p.x+1)*W/2}px,${(1-p.y)*H/2}px) translate(-50%,-50%)`}
+ g.updateMatrixWorld();for(const l of labs){const r=rad(value(l.v.x,l.v.y,l.v.z)),p=l.v.clone().multiplyScalar(r+.14).applyQuaternion(q),f=p.z>-.1;l.e.style.opacity=f?1:0;p.project(cam);l.e.style.transform=`translate(${Math.max(l.h,Math.min(W-l.h,(p.x+1)*W/2))}px,${(1-p.y)*H/2}px) translate(-50%,-50%)`}
  requestAnimationFrame(frame)};
 const mini=new T.PerspectiveCamera(30,1,.1,50);mini.position.z=6.6;requestAnimationFrame(frame)}
 }</script><script>{const tell=()=>{try{parent.postMessage({otgModelHeight:document.documentElement.getBoundingClientRect().height+4},'*')}catch(e){}};new ResizeObserver(tell).observe(document.body);addEventListener('load',tell);tell()}</script>

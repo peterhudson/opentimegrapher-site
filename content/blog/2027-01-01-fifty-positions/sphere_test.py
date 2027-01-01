@@ -4,17 +4,18 @@
   python3 sphere_test.py run my-watch --lift 52 --bph 28800      measure
   python3 sphere_test.py map my-watch                            draw my-watch/sphere.html
 
-Needs Python 3.9 or newer, NumPy, and Open Timegrapher 1.3 with its stand set up (Settings, Stand).
+Needs Python 3.9 or newer, NumPy, and Open Timegrapher 1.3 with its stand set up (Settings > Stations).
 The map also needs sphere.html, from the same page as this script, in the same folder as the script.
 
 Before the first run: fit the watch, then run with --tour. It visits every position without listening.
 Watch it all the way round, ready to switch the stand's power off, and check that the watch, strap and
 cables clear the frame everywhere. Run it again after any remount.
 
-run stops at the first move that fails or ends more than 2 degrees off. The same command carries on from
-where it stopped. Every stop is a row in my-watch/readings.csv, and its sound is kept in my-watch/takes.
+run stops at the first move that fails, or if the stand is more than 2 degrees off before or after listening.
+Then, and on Ctrl+C, it switches the servos' torque off where they stand. The same command carries on from where it stopped.
+Every stop is a row in my-watch/readings.csv, and its sound is kept in my-watch/takes.
 Licence: public domain (CC0). Change it as you like."""
-import argparse, csv, json, math, re, subprocess, sys, time
+import argparse, csv, json, math, re, signal, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 
@@ -73,7 +74,16 @@ def run(a):
         sys.exit("Use at least 6 positions and 1 pass.")
     here, ctl = Path(a.folder), ["--controller", a.controller] if a.controller else []
     servos = lambda: {s["role"]: s for s in app(a, "stand", "--json", "read", *ctl)["servos"] if s.get("role")}
-    limits = {k: s["limits_deg"] for k, s in servos().items()}
+    now = servos()
+    if len(now) < 2 or any(s.get("angle_deg") is None for s in now.values()):
+        sys.exit("The stand isn't set up, or a servo doesn't answer. Nothing has moved. See Settings > Stations in the app.")
+    limits = {k: s["limits_deg"] for k, s in now.items()}
+
+    def check(name, **asked):
+        at = {k: s.get("angle_deg") for k, s in servos().items()}
+        if any(at.get(k) is None or abs(at[k] - deg) > 2 for k, deg in asked.items()):
+            raise RuntimeError(f"at {name}, asked for {asked} and the stand reads {at}")
+
     plan_file, out = here / "plan.json", here / "readings.csv"
     settings = dict(tiles=a.tiles, passes=a.passes, settle=a.settle, listen=a.listen, lift=a.lift, bph=a.bph)
     if plan_file.exists() and not a.tour:
@@ -100,12 +110,24 @@ def run(a):
         plan_file.write_text(json.dumps(plan, indent=1))
         out.write_text(",".join(FIELDS) + "\n")
     print(f"{len(order) - start} stops, about {(len(order) - start) * ((0 if a.tour else a.settle + a.listen) + 9) / 3600:.1f} hours")
+    print("The app reads the stand at " + ", ".join(f"{k} {s['angle_deg']:.0f}" for k, s in now.items()) + " degrees (6 down is 0 and 0).")
+    if input("Does the real stand match, and is everything clear of it? Type yes to start: ").strip().lower() != "yes":
+        sys.exit("Nothing has moved.")
+    for name in ("SIGTERM", "SIGHUP"):                          # closing the terminal stops it as Ctrl+C does
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), signal.default_int_handler)
+    try:
+        visit(a, here, out, ctl, P, move_to, order, start, check)
+    except (RuntimeError, OSError, ValueError, KeyboardInterrupt) as e:
+        let_go(a, str(e))
+    print("Done.")
+
+
+def visit(a, here, out, ctl, P, move_to, order, start, check):
     for i in range(start, len(order)):
         p, (rot, tilt) = P[order[i]], move_to[order[i]]
         app(a, "stand", "--json", "move", *ctl, f"--rotation={rot}", f"--tilt={tilt}")
-        at = {k: s["angle_deg"] for k, s in servos().items()}
-        if abs(at["rotation"] - rot) > 2 or abs(at["tilt"] - tilt) > 2:
-            sys.exit(f"Stopped at {p['name']}: asked for {rot}, {tilt} and the stand reads {at}.")
+        check(p["name"], rotation=rot, tilt=tilt)
         if a.tour:
             print(f"{i + 1}/{len(order)} {p['name']}", flush=True)
             continue
@@ -115,6 +137,7 @@ def run(a):
         # The app's labels cover the usual positions only, so every take is filed as DU. readings.csv has the real one.
         take = app(a, "record", str(here / "takes" / f"{i + 1:03d}"), "--json", "--position", "DU", "--seconds", str(a.listen),
                    *lift, *(["--device", a.device] if a.device else []))["take"]
+        check(p["name"], rotation=rot, tilt=tilt)              # with the torque off it can sag while it listens
         m = app(a, "analyze", "--json", *lift, str(next(Path(take).glob("audio-*"))))   # the whole recording
         share = m["beats_found_fraction"]
         if share is None or share < .9 or m["rate_s_per_day"] is None or m["amplitude_deg"] is None:
@@ -123,7 +146,15 @@ def run(a):
             csv.writer(f).writerow([i + 1, p["name"], *p["u"], round(heard), round(m["rate_s_per_day"], 2),
                                     round(m["amplitude_deg"], 1), m["beats_found"]])
         print(f"{i + 1}/{len(order)} {p['name']}: {m['rate_s_per_day']:+.1f} s/d, {m['amplitude_deg']:.0f} degrees", flush=True)
-    print("Done.")
+
+
+def let_go(a, why):
+    """Switch the servos' torque off: a servo already sent somewhere goes on turning after this script stops."""
+    try:
+        app(a, "stand", "--json", "release", *(["--controller", a.controller] if a.controller else []))
+    except (RuntimeError, OSError, ValueError, KeyboardInterrupt) as e:
+        sys.exit(f"\nStopped{': ' + why if why else ''}. The servos may still be on ({e}). Switch the stand's power off.")
+    sys.exit(f"\nStopped{': ' + why if why else ''}. The servos' torque is off. Check the stand, then run the same command to carry on.")
 
 
 def fit(rows):
@@ -215,5 +246,5 @@ if __name__ == "__main__":
         run(a) if a.cmd == "run" else draw(a)
     except (RuntimeError, OSError) as e:
         sys.exit(f"Stopped: {e}")
-    except KeyboardInterrupt:
-        sys.exit("\nStopped. Run the same command again to carry on. If a servo was moving, run `timegrapher stand release`.")
+    except (KeyboardInterrupt, EOFError):
+        sys.exit("\nStopped. Nothing is moving.")
