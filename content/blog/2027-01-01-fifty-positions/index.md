@@ -90,7 +90,7 @@ We spotted that link after the first run, which is a good way to fool yourself. 
 
 ## Do it yourself
 
-You need [Open Timegrapher 1.3](/download/), a [servo-controlled stand](/blog/2026-12-09-servo-stand/) that's [set up in the app](/guide/03c-motorised-stand/), and Python 3.9 or newer with NumPy. Then download [sphere-test.zip](sphere-test.zip) and unzip it. It holds one script ([read it here](sphere_test.py)), the sphere page, and our readings.
+You need [Open Timegrapher 1.3](/download/), a [servo-controlled stand](/blog/2026-12-09-servo-stand/) that's [set up in the app](/guide/03c-motorised-stand/), and Python 3.9 or newer with NumPy. Then download [sphere-test.zip](sphere-test.zip) and unzip it. It holds one script (also [on its own](sphere_test.py)), the sphere page, and our readings.
 
 **No stand?** You can still draw our map from our readings, or change how it's done:
 
